@@ -8,7 +8,7 @@ pub fn run() {
     let backend = Backend::open().expect("failed to open database");
 
     tauri::Builder::default()
-        .manage(AppState(std::sync::Mutex::new(backend)))
+        .manage(AppState(std::sync::Arc::new(std::sync::Mutex::new(backend))))
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
             commands::list_requests,
