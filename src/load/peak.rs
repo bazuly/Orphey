@@ -18,6 +18,7 @@ pub(super) async fn run(
     hold_ms: u64,
     ramp_down_ms: u64,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) -> Result<Vec<Sample>, Error> {
     let max = max.clamp(1, 50);
     let start = start.clamp(1, max);
@@ -44,6 +45,7 @@ pub(super) async fn run(
             samples.clone(),
             started,
             counters.clone(),
+            stop.clone(),
         ));
     }
     while tasks.join_next().await.is_some() {}

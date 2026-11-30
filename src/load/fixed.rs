@@ -1,5 +1,5 @@
 use std::sync::{
-    atomic::{AtomicUsize, Ordering},
+    atomic::{AtomicBool, AtomicUsize, Ordering},
     Arc, Mutex,
 };
 
@@ -19,6 +19,7 @@ pub(super) async fn run(
     client: &reqwest::Client,
     total_vu: usize,
     counter: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) -> Result<Vec<Sample>, Error> {
     let concurrency = if let LoadProfile::Fixed { concurrency } = spec.profile {
         concurrency.clamp(1, 50)
@@ -37,6 +38,7 @@ pub(super) async fn run(
         &next,
         &samples,
         counter,
+        stop.clone(),
     );
 
     // waiting all tasks complete
@@ -54,6 +56,7 @@ fn spawn_workers(
     next: &Arc<AtomicUsize>,
     samples: &Arc<Mutex<Vec<Sample>>>,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) -> JoinSet<()> {
     let mut tasks = JoinSet::new();
 
@@ -66,10 +69,12 @@ fn spawn_workers(
             next.clone(),
             samples.clone(),
             counters.clone(),
+            stop.clone(),
         ));
     }
     tasks
 }
+
 pub async fn fixed_worker_loop(
     total_vu: usize,
     draft: RequestDraft,
@@ -78,13 +83,17 @@ pub async fn fixed_worker_loop(
     next: Arc<AtomicUsize>,
     samples: Arc<Mutex<Vec<Sample>>>,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) {
     loop {
+        if stop.load(Ordering::Relaxed) {
+            break;
+        }
         let n = next.fetch_add(1, Ordering::Relaxed);
         if n >= total_vu {
             break;
         }
-        let sample = counted_request(&counters, &draft, &base_url, &client).await;
+        let sample: Sample = counted_request(&counters, &draft, &base_url, &client).await;
         samples.lock().expect("lock error").push(sample);
     }
 }

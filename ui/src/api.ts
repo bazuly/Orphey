@@ -56,6 +56,10 @@ export type LoadReport = {
   errors: string[];
 };
 
+export async function stopLoad(): Promise<void> {
+  return invoke("stop_load");
+}
+
 export async function runLoad(payload: {
   baseUrl: string;
   total: number;

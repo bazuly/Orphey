@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use orphey::backend::Backend;
@@ -166,23 +167,37 @@ pub struct LoadArgs {
 pub async fn run_load(
     app: AppHandle,
     state: State<'_, AppState>,
+    stop: State<'_, LoadStop>,
     args: LoadArgs,
 ) -> Result<LoadReport, String> {
     let on_progress = Arc::new(move |progress: LoadProgress| {
         let _ = app.emit("load-progress", progress);
     });
+    let stop = Arc::clone(&stop.0);
     let backend = Arc::clone(&state.0);
     let report = tauri::async_runtime::spawn_blocking(move || {
-        let backend = backend.lock().expect("backend lock");
-        backend.run_load(
-            args.draft,
-            &args.base_url,
-            args.total_vu,
-            args.profile,
-            on_progress,
-        )
+        let result = {
+            let backend = backend.lock().expect("backend lock");
+            backend.run_load(
+                args.draft,
+                &args.base_url,
+                args.total_vu,
+                args.profile,
+                on_progress,
+                stop.clone(),
+            )
+        };
+        stop.store(false, Ordering::Relaxed);
+        result
     })
     .await
     .map_err(|err| err.to_string())?;
     report.map_err(|err| err.to_string())
+}
+
+pub struct LoadStop(pub Arc<AtomicBool>);
+
+#[tauri::command(rename_all = "snake_case")]
+pub fn stop_load(stop: State<LoadStop>) {
+    stop.0.store(true, Ordering::Relaxed);
 }

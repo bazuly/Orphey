@@ -160,8 +160,12 @@ pub async fn window_worker_loop(
     samples: Arc<Mutex<Vec<Sample>>>,
     started: Instant,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) {
     loop {
+        if stop.load(Ordering::Relaxed) {
+            return;
+        }
         if done.load(Ordering::Relaxed) {
             return;
         }
@@ -173,7 +177,7 @@ pub async fn window_worker_loop(
     }
 
     loop {
-        if done.load(Ordering::Relaxed) {
+        if stop.load(Ordering::Relaxed) || done.load(Ordering::Relaxed) {
             return;
         }
         if let Some(until) = until_ms {

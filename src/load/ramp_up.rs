@@ -18,6 +18,7 @@ pub(super) async fn run(
     max: usize,
     ramp_ms: u64,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) -> Result<Vec<Sample>, Error> {
     let max = max.clamp(1, 50);
     let start = start.clamp(1, max);
@@ -28,7 +29,17 @@ pub(super) async fn run(
     let samples = Arc::new(Mutex::new(Vec::with_capacity(total_vu)));
 
     let mut tasks = spawn_workers(
-        total_vu, spec, client, max, start, ramp_ms, &next, &samples, done, counters,
+        total_vu,
+        spec,
+        client,
+        max,
+        start,
+        ramp_ms,
+        &next,
+        &samples,
+        done,
+        counters,
+        stop.clone(),
     );
 
     while tasks.join_next().await.is_some() {}
@@ -47,6 +58,7 @@ fn spawn_workers(
     samples: &Arc<Mutex<Vec<Sample>>>,
     done: Arc<AtomicBool>,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) -> JoinSet<()> {
     let mut tasks = JoinSet::new();
 
@@ -61,6 +73,7 @@ fn spawn_workers(
             done.clone(),
             samples.clone(),
             counters.clone(),
+            stop.clone(),
         ));
     }
     tasks
@@ -83,9 +96,13 @@ async fn worker_loop(
     done: Arc<AtomicBool>,
     samples: Arc<Mutex<Vec<Sample>>>,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) {
     let mut left = delay_ms;
     while left > 0 {
+        if stop.load(Ordering::Relaxed) {
+            return;
+        }
         if done.load(Ordering::Relaxed) {
             return;
         }
@@ -95,7 +112,7 @@ async fn worker_loop(
     }
 
     loop {
-        if done.load(Ordering::Relaxed) {
+        if stop.load(Ordering::Relaxed) || done.load(Ordering::Relaxed) {
             return;
         }
         let n = next.fetch_add(1, Ordering::Relaxed);

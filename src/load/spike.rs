@@ -17,6 +17,7 @@ pub(super) async fn run(
     at_ms: u64,
     for_ms: u64,
     counters: Arc<Counters>,
+    stop: Arc<AtomicBool>,
 ) -> Result<Vec<Sample>, Error> {
     let spike = spike.clamp(1, 50);
     let base = base.clamp(1, spike);
@@ -47,6 +48,7 @@ pub(super) async fn run(
             samples.clone(),
             started,
             counters.clone(),
+            stop.clone(),
         ));
     }
 

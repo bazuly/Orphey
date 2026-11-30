@@ -786,10 +786,16 @@ export default function App() {
               <button
                 type="button"
                 className="load-run"
-                disabled={!active || sending || loading}
-                onClick={() => void runLoad()}
+                disabled={!active || sending}
+                onClick={() => {
+                  if (loading) {
+                    void api.stopLoad().catch((err) => setStatus(String(err)));
+                    return;
+                  }
+                  void runLoad();
+                }}
               >
-                {loading ? "Running" : "Run"}
+                {loading ? "Stop" : "Run"}
               </button>
               <button type="button" className="send" disabled={!active || sending || loading} onClick={() => void send()}>
                 {sending ? "Sending" : "Send"}

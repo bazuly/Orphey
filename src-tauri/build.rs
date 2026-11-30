@@ -10,6 +10,7 @@ fn main() {
                 "delete_request",
                 "send_request",
                 "run_load",
+                "stop_load",
             ]),
         ),
     )

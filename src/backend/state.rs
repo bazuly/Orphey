@@ -1,3 +1,6 @@
+use std::sync::atomic::AtomicBool;
+use std::sync::Arc;
+
 use tokio::runtime::Runtime;
 use uuid::Uuid;
 
@@ -86,6 +89,7 @@ impl Backend {
         total_vu: usize,
         profile: LoadProfile,
         on_progress: std::sync::Arc<dyn Fn(LoadProgress) + Send + Sync>,
+        stop: Arc<AtomicBool>,
     ) -> Result<LoadReport, Error> {
         self.rt.block_on(run(
             LoadSpec {
@@ -95,6 +99,7 @@ impl Backend {
                 profile,
             },
             on_progress,
+            stop,
         ))
     }
 }

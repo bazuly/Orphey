@@ -1,4 +1,4 @@
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::{AtomicBool, AtomicU64};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -15,6 +15,7 @@ use crate::repository::http::{self};
 pub async fn run(
     spec: LoadSpec,
     on_progress: Arc<dyn Fn(LoadProgress) + Send + Sync>,
+    stop: Arc<AtomicBool>,
 ) -> Result<LoadReport, Error> {
     let total_vu = spec.total_vu.clamp(1, 2000);
     let started = tokio::time::Instant::now();
@@ -37,7 +38,9 @@ pub async fn run(
 
     let client = http::create_client()?;
     let samples = match spec.profile.clone() {
-        LoadProfile::Fixed { .. } => fixed::run(&spec, &client, total_vu, counters.clone()).await?,
+        LoadProfile::Fixed { .. } => {
+            fixed::run(&spec, &client, total_vu, counters.clone(), stop.clone()).await?
+        }
         LoadProfile::RampUp {
             start,
             max,
@@ -51,6 +54,7 @@ pub async fn run(
                 max,
                 ramp_ms,
                 counters.clone(),
+                stop.clone(),
             )
             .await?
         }
@@ -69,6 +73,7 @@ pub async fn run(
                 at_ms,
                 for_ms,
                 counters.clone(),
+                stop.clone(),
             )
             .await?
         }
@@ -89,6 +94,7 @@ pub async fn run(
                 hold_ms,
                 ramp_down_ms,
                 counters.clone(),
+                stop.clone(),
             )
             .await?
         }
