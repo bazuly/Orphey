@@ -556,6 +556,17 @@ input, textarea, select {
   text-align: center;
 }
 
+.load-live {
+  display: grid;
+  place-content: center;
+  flex: 1;
+  margin: 0;
+  color: var(--text);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+}
+
 .tree .empty { display: block; height: auto; padding: 12px 8px; text-align: left; }
 
 .boot {

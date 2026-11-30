@@ -10,6 +10,15 @@ pub struct LoadSpec {
     pub profile: LoadProfile,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub struct LoadProgress {
+    pub total: u64,
+    pub sent: u64,
+    pub ok: u64,
+    pub failed: u64,
+    pub inflight: u64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum LoadProfile {

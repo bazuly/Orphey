@@ -7,7 +7,7 @@ use tokio::task::JoinSet;
 
 use crate::{
     error::Error,
-    load::utils::execute_single_request,
+    load::utils::{counted_request, Counters},
     models::{
         load::{LoadProfile, LoadSpec, Sample},
         request::RequestDraft,
@@ -18,6 +18,7 @@ pub(super) async fn run(
     spec: &LoadSpec,
     client: &reqwest::Client,
     total_vu: usize,
+    counter: Arc<Counters>,
 ) -> Result<Vec<Sample>, Error> {
     let concurrency = if let LoadProfile::Fixed { concurrency } = spec.profile {
         concurrency.clamp(1, 50)
@@ -28,7 +29,15 @@ pub(super) async fn run(
     let next = Arc::new(AtomicUsize::new(0));
     let samples = Arc::new(Mutex::new(Vec::with_capacity(total_vu)));
 
-    let mut tasks = spawn_workers(concurrency, total_vu, &spec, &client, &next, &samples);
+    let mut tasks = spawn_workers(
+        concurrency,
+        total_vu,
+        &spec,
+        &client,
+        &next,
+        &samples,
+        counter,
+    );
 
     // waiting all tasks complete
     while tasks.join_next().await.is_some() {}
@@ -44,6 +53,7 @@ fn spawn_workers(
     client: &reqwest::Client,
     next: &Arc<AtomicUsize>,
     samples: &Arc<Mutex<Vec<Sample>>>,
+    counters: Arc<Counters>,
 ) -> JoinSet<()> {
     let mut tasks = JoinSet::new();
 
@@ -55,6 +65,7 @@ fn spawn_workers(
             client.clone(),
             next.clone(),
             samples.clone(),
+            counters.clone(),
         ));
     }
     tasks
@@ -66,13 +77,14 @@ pub async fn fixed_worker_loop(
     client: reqwest::Client,
     next: Arc<AtomicUsize>,
     samples: Arc<Mutex<Vec<Sample>>>,
+    counters: Arc<Counters>,
 ) {
     loop {
         let n = next.fetch_add(1, Ordering::Relaxed);
         if n >= total_vu {
             break;
         }
-        let sample = execute_single_request(&draft, &base_url, &client).await;
+        let sample = counted_request(&counters, &draft, &base_url, &client).await;
         samples.lock().expect("lock error").push(sample);
     }
 }

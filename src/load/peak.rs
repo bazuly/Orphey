@@ -5,7 +5,7 @@ use tokio::task::JoinSet;
 use tokio::time::Instant;
 
 use crate::error::Error;
-use crate::load::utils::{window, window_worker_loop};
+use crate::load::utils::{window, window_worker_loop, Counters};
 use crate::models::load::{LoadSpec, Sample};
 
 pub(super) async fn run(
@@ -17,6 +17,7 @@ pub(super) async fn run(
     ramp_up_ms: u64,
     hold_ms: u64,
     ramp_down_ms: u64,
+    counters: Arc<Counters>,
 ) -> Result<Vec<Sample>, Error> {
     let max = max.clamp(1, 50);
     let start = start.clamp(1, max);
@@ -42,6 +43,7 @@ pub(super) async fn run(
             done.clone(),
             samples.clone(),
             started,
+            counters.clone(),
         ));
     }
     while tasks.join_next().await.is_some() {}

@@ -3,7 +3,7 @@ use uuid::Uuid;
 
 use crate::error::Error;
 use crate::load::service::run;
-use crate::models::load::{LoadProfile, LoadReport, LoadSpec};
+use crate::models::load::{LoadProfile, LoadProgress, LoadReport, LoadSpec};
 use crate::models::request::{RequestDraft, ResponseSnapshot, SavedRequest};
 use crate::models::room::Room;
 use crate::repository::db;
@@ -85,12 +85,16 @@ impl Backend {
         base_url: &str,
         total_vu: usize,
         profile: LoadProfile,
+        on_progress: std::sync::Arc<dyn Fn(LoadProgress) + Send + Sync>,
     ) -> Result<LoadReport, Error> {
-        self.rt.block_on(run(LoadSpec {
-            draft,
-            base_url: base_url.to_string(),
-            total_vu,
-            profile,
-        }))
+        self.rt.block_on(run(
+            LoadSpec {
+                draft,
+                base_url: base_url.to_string(),
+                total_vu,
+                profile,
+            },
+            on_progress,
+        ))
     }
 }

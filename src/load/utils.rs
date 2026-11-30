@@ -1,7 +1,7 @@
 use std::{
     collections::BTreeMap,
     sync::{
-        atomic::{AtomicBool, AtomicUsize, Ordering},
+        atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering},
         Arc, Mutex,
     },
     time::Duration,
@@ -11,11 +11,52 @@ use tokio::time::Instant;
 
 use crate::{
     models::{
-        load::{LoadProfile, LoadReport, Sample},
+        load::{LoadProfile, LoadProgress, LoadReport, Sample},
         request::RequestDraft,
     },
     repository::http::build_request,
 };
+
+pub struct Counters {
+    pub sent: AtomicU64,
+    pub ok: AtomicU64,
+    pub failed: AtomicU64,
+    pub inflight: AtomicU64,
+}
+
+impl Counters {
+    pub fn snapshot(&self, total: u64) -> LoadProgress {
+        LoadProgress {
+            total: total,
+            sent: self.sent.load(Ordering::Relaxed),
+            ok: self.ok.load(Ordering::Relaxed),
+            failed: self.failed.load(Ordering::Relaxed),
+            inflight: self.inflight.load(Ordering::Relaxed),
+        }
+    }
+}
+
+pub fn note(counters: &Counters, sample: &Sample) {
+    counters.inflight.fetch_sub(1, Ordering::Relaxed);
+    counters.sent.fetch_add(1, Ordering::Relaxed);
+    if sample.status.is_some_and(|code| (200..300).contains(&code)) {
+        counters.ok.fetch_add(1, Ordering::Relaxed);
+    } else {
+        counters.failed.fetch_add(1, Ordering::Relaxed);
+    }
+}
+
+pub async fn counted_request(
+    counters: &Counters,
+    draft: &RequestDraft,
+    base_url: &str,
+    client: &reqwest::Client,
+) -> Sample {
+    counters.inflight.fetch_add(1, Ordering::Relaxed);
+    let sample = execute_single_request(&draft, &base_url, &client).await;
+    note(counters, &sample);
+    sample
+}
 
 pub fn summarize(samples: Vec<Sample>, elapsed_ms: u64, profile: LoadProfile) -> LoadReport {
     let total_vu = samples.len() as u64;
@@ -118,6 +159,7 @@ pub async fn window_worker_loop(
     done: Arc<AtomicBool>,
     samples: Arc<Mutex<Vec<Sample>>>,
     started: Instant,
+    counters: Arc<Counters>,
 ) {
     loop {
         if done.load(Ordering::Relaxed) {
@@ -144,7 +186,7 @@ pub async fn window_worker_loop(
             done.store(true, Ordering::Relaxed);
             return;
         }
-        let sample = execute_single_request(&draft, &base_url, &client).await;
+        let sample = counted_request(&counters, &draft, &base_url, &client).await;
         samples.lock().expect("lock error").push(sample);
     }
 }

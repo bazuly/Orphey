@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use tokio::task::JoinSet;
 
-use crate::load::utils::execute_single_request;
+use crate::load::utils::{counted_request, Counters};
 use crate::models::load::{LoadSpec, Sample};
 
 use crate::error::Error;
@@ -17,6 +17,7 @@ pub(super) async fn run(
     start: usize,
     max: usize,
     ramp_ms: u64,
+    counters: Arc<Counters>,
 ) -> Result<Vec<Sample>, Error> {
     let max = max.clamp(1, 50);
     let start = start.clamp(1, max);
@@ -27,7 +28,7 @@ pub(super) async fn run(
     let samples = Arc::new(Mutex::new(Vec::with_capacity(total_vu)));
 
     let mut tasks = spawn_workers(
-        total_vu, spec, client, max, start, ramp_ms, &next, &samples, done,
+        total_vu, spec, client, max, start, ramp_ms, &next, &samples, done, counters,
     );
 
     while tasks.join_next().await.is_some() {}
@@ -45,6 +46,7 @@ fn spawn_workers(
     next: &Arc<AtomicUsize>,
     samples: &Arc<Mutex<Vec<Sample>>>,
     done: Arc<AtomicBool>,
+    counters: Arc<Counters>,
 ) -> JoinSet<()> {
     let mut tasks = JoinSet::new();
 
@@ -58,6 +60,7 @@ fn spawn_workers(
             next.clone(),
             done.clone(),
             samples.clone(),
+            counters.clone(),
         ));
     }
     tasks
@@ -79,6 +82,7 @@ async fn worker_loop(
     next: Arc<AtomicUsize>,
     done: Arc<AtomicBool>,
     samples: Arc<Mutex<Vec<Sample>>>,
+    counters: Arc<Counters>,
 ) {
     let mut left = delay_ms;
     while left > 0 {
@@ -99,7 +103,7 @@ async fn worker_loop(
             done.store(true, Ordering::Relaxed);
             return;
         }
-        let sample = execute_single_request(&draft, &base_url, &client).await;
+        let sample = counted_request(&counters, &draft, &base_url, &client).await;
         samples.lock().expect("lock error").push(sample);
     }
 }

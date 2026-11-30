@@ -33,6 +33,14 @@ export type LoadProfile =
   | { kind: "spike"; base: number; spike: number; at_ms: number; for_ms: number }
   | { kind: "pike"; start: number; max: number; ramp_up_ms: number; hold_ms: number; ramp_down_ms: number };
 
+export type LoadProgress = {
+  total: number;
+  sent: number;
+  ok: number;
+  failed: number;
+  inflight: number;
+};
+
 export type LoadReport = {
   profile: LoadProfile;
   total_vu: number;

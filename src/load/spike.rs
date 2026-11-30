@@ -5,7 +5,7 @@ use tokio::task::JoinSet;
 use tokio::time::Instant;
 
 use crate::error::Error;
-use crate::load::utils::window_worker_loop;
+use crate::load::utils::{window_worker_loop, Counters};
 use crate::models::load::{LoadSpec, Sample};
 
 pub(super) async fn run(
@@ -16,6 +16,7 @@ pub(super) async fn run(
     spike: usize,
     at_ms: u64,
     for_ms: u64,
+    counters: Arc<Counters>,
 ) -> Result<Vec<Sample>, Error> {
     let spike = spike.clamp(1, 50);
     let base = base.clamp(1, spike);
@@ -45,6 +46,7 @@ pub(super) async fn run(
             done.clone(),
             samples.clone(),
             started,
+            counters.clone(),
         ));
     }
 

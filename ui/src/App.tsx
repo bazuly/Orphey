@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import * as api from "./api";
 import type { HttpMethod, RequestDraft, ResponseSnapshot, Room, SavedRequest } from "./types";
@@ -42,6 +43,7 @@ type EditorTab = {
   draft: RequestDraft;
   response: ResponseSnapshot | null;
   loadReport: api.LoadReport | null;
+  loadProgress: api.LoadProgress | null;
 };
 
 const defaultDraft = (): RequestDraft => ({
@@ -371,6 +373,7 @@ export default function App() {
         draft: saved.draft,
         response: saved.response,
         loadReport: null,
+        loadProgress: null,
       },
     ]);
     setActiveKey(key);
@@ -389,6 +392,7 @@ export default function App() {
         draft: defaultDraft(),
         response: null,
         loadReport: null,
+        loadProgress: null,
       },
     ]);
     setActiveKey(key);
@@ -477,9 +481,27 @@ export default function App() {
     releaseFocus();
     setLoading(true);
     setStatus("");
+    setResponseTab("load");
     const tabKey = active.key;
     const roomBase = roomBaseUrl.trim();
+    const blank: api.LoadProgress = { total, sent: 0, ok: 0, failed: 0, inflight: 0 };
+    setTabs((prev) =>
+      prev.map((tab) => (tab.key === tabKey ? { ...tab, loadProgress: blank } : tab)),
+    );
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => resolve());
+    });
+    let live = true;
+    let unlisten: (() => void) | undefined;
     try {
+      unlisten = await listen<api.LoadProgress>("load-progress", (event) => {
+        setTabs((prev) => {
+          if (!live) return prev;
+          return prev.map((tab) =>
+            tab.key === tabKey ? { ...tab, loadProgress: event.payload } : tab,
+          );
+        });
+      });
       if (!currentRoom || currentRoom.base_url !== roomBase) {
         await api.setRoomBaseUrl(currentRoomId, roomBase);
         setRooms((prev) =>
@@ -492,13 +514,20 @@ export default function App() {
         profile,
         draft: active.draft,
       });
+      live = false;
       setTabs((prev) =>
-        prev.map((tab) => (tab.key === tabKey ? { ...tab, loadReport: report } : tab)),
+        prev.map((tab) =>
+          tab.key === tabKey ? { ...tab, loadReport: report, loadProgress: null } : tab,
+        ),
       );
-      setResponseTab("load");
     } catch (err) {
       setStatus(String(err));
     } finally {
+      live = false;
+      unlisten?.();
+      setTabs((prev) =>
+        prev.map((tab) => (tab.key === tabKey ? { ...tab, loadProgress: null } : tab)),
+      );
       setLoading(false);
       keepWindowInFront();
     }
@@ -553,6 +582,7 @@ export default function App() {
   const draft = active?.draft ?? defaultDraft();
   const response = active?.response ?? null;
   const loadReport = active?.loadReport ?? null;
+  const loadProgress = active?.loadProgress ?? null;
   const { path, params } = splitUrl(draft.url);
   const showBase = Boolean(roomBaseUrl.trim()) && !draft.url.includes("://");
   const statusClass =
@@ -1014,7 +1044,19 @@ export default function App() {
                     <span>{formatSize(response.body)}</span>
                   </div>
                 )}
-                {responseTab === "load" && loadReport && (
+                {responseTab === "load" && loadProgress && (
+                  <div className="spacer">
+                    <span>
+                      {loadProgress.sent} / {loadProgress.total}
+                    </span>
+                    <span className="status-ok">{loadProgress.ok} OK</span>
+                    <span className={loadProgress.failed > 0 ? "status-err" : "status-ok"}>
+                      {loadProgress.failed} failed
+                    </span>
+                    <span>{loadProgress.inflight} in flight</span>
+                  </div>
+                )}
+                {responseTab === "load" && !loadProgress && loadReport && (
                   <div className="spacer">
                     <span className="status-ok">{loadReport.counted_ok} OK</span>
                     <span className={loadReport.counted_failed > 0 ? "status-err" : "status-ok"}>
@@ -1043,10 +1085,18 @@ export default function App() {
                   ))}
                 </div>
               )}
-              {responseTab === "load" && !loadReport && (
+              {responseTab === "load" && loadProgress && (
+                <p className="load-live">
+                  {loadProgress.sent} / {loadProgress.total} · {loadProgress.ok} OK · {loadProgress.failed}{" "}
+                  failed · {loadProgress.inflight} in flight
+                </p>
+              )}
+              {responseTab === "load" && !loadProgress && !loadReport && (
                 <p className="empty">Run a load test to see the report</p>
               )}
-              {responseTab === "load" && loadReport && <CodeView text={reportJson(loadReport)} />}
+              {responseTab === "load" && !loadProgress && loadReport && (
+                <CodeView text={reportJson(loadReport)} />
+              )}
             </aside>
           </div>
         </section>
