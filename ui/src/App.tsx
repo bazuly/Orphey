@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import * as api from "./api";
@@ -173,6 +173,7 @@ export default function App() {
 
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
+  const sendingRef = useRef(false);
   const [loading, setLoading] = useState(false);
   const [profileKind, setProfileKind] = useState<"fixed" | "ramp_up" | "spike" | "pike">("fixed");
   const [concurrency, setConcurrency] = useState(10);
@@ -534,7 +535,9 @@ export default function App() {
   };
 
   const send = async () => {
-    if (!currentRoomId || !active || sending || loading) return;
+    if (!currentRoomId || !active || sendingRef.current) return;
+    releaseFocus();
+    sendingRef.current = true;
     setSending(true);
     setStatus("");
     const base = roomBaseUrl.trim();
@@ -575,6 +578,7 @@ export default function App() {
     } catch (err) {
       setStatus(String(err));
     } finally {
+      sendingRef.current = false;
       setSending(false);
     }
   };
@@ -786,7 +790,7 @@ export default function App() {
               <button
                 type="button"
                 className="load-run"
-                disabled={!active || sending}
+                disabled={!active || (sending && !loading)}
                 onClick={() => {
                   if (loading) {
                     void api.stopLoad().catch((err) => setStatus(String(err)));
@@ -797,7 +801,7 @@ export default function App() {
               >
                 {loading ? "Stop" : "Run"}
               </button>
-              <button type="button" className="send" disabled={!active || sending || loading} onClick={() => void send()}>
+              <button type="button" className={sending ? "send busy" : "send"} disabled={!active} onClick={() => void send()}>
                 {sending ? "Sending" : "Send"}
               </button>
             </div>

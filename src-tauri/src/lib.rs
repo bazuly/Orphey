@@ -15,7 +15,10 @@ pub fn run() {
         .manage(AppState(std::sync::Arc::new(std::sync::Mutex::new(
             backend,
         ))))
-        .manage(LoadStop(Arc::new(AtomicBool::new(false))))
+        .manage(LoadStop {
+            stop: Arc::new(AtomicBool::new(false)),
+            running: Arc::new(AtomicBool::new(false)),
+        })
         .invoke_handler(tauri::generate_handler![
             commands::bootstrap,
             commands::list_requests,

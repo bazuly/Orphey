@@ -335,7 +335,7 @@ input, textarea, select {
 }
 
 .load-run:hover { background: #3a3a3a; border-color: #5a5a5a; }
-.send:disabled, .load-run:disabled { opacity: 0.4; cursor: default; }
+.send.busy, .send:disabled, .load-run:disabled { opacity: 0.4; cursor: default; }
 
 .loadbar {
   display: flex;

@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, State};
 use uuid::Uuid;
 
+// TODO все поделить сделать один орекстратор в commands.rs
+
 pub struct AppState(pub Arc<Mutex<Backend>>);
 
 fn parse_uuid(raw: &str, label: &str) -> Result<Uuid, String> {
@@ -163,41 +165,57 @@ pub struct LoadArgs {
     pub draft: RequestDraft,
 }
 
+pub struct LoadStop {
+    pub stop: Arc<AtomicBool>,
+    pub running: Arc<AtomicBool>,
+}
+
+struct Release {
+    stop: Arc<AtomicBool>,
+    running: Arc<AtomicBool>,
+}
+impl Drop for Release {
+    fn drop(&mut self) {
+        self.stop.store(false, Ordering::Relaxed);
+        self.running.store(false, Ordering::Relaxed);
+    }
+}
+
 #[tauri::command(rename_all = "snake_case")]
 pub async fn run_load(
     app: AppHandle,
-    state: State<'_, AppState>,
-    stop: State<'_, LoadStop>,
+    load: State<'_, LoadStop>,
     args: LoadArgs,
 ) -> Result<LoadReport, String> {
+    if load.running.swap(true, Ordering::Relaxed) {
+        return Err("A load test is already running".into());
+    }
     let on_progress = Arc::new(move |progress: LoadProgress| {
         let _ = app.emit("load-progress", progress);
     });
-    let stop = Arc::clone(&stop.0);
-    let backend = Arc::clone(&state.0);
+    let stop = Arc::clone(&load.stop);
+    let running = Arc::clone(&load.running);
+
     let report = tauri::async_runtime::spawn_blocking(move || {
-        let result = {
-            let backend = backend.lock().expect("backend lock");
-            backend.run_load(
-                args.draft,
-                &args.base_url,
-                args.total_vu,
-                args.profile,
-                on_progress,
-                stop.clone(),
-            )
+        let _release = Release {
+            stop: Arc::clone(&stop),
+            running,
         };
-        stop.store(false, Ordering::Relaxed);
-        result
+        Backend::run_load(
+            args.draft,
+            &args.base_url,
+            args.total_vu,
+            args.profile,
+            on_progress,
+            stop,
+        )
     })
     .await
     .map_err(|err| err.to_string())?;
     report.map_err(|err| err.to_string())
 }
 
-pub struct LoadStop(pub Arc<AtomicBool>);
-
 #[tauri::command(rename_all = "snake_case")]
-pub fn stop_load(stop: State<LoadStop>) {
-    stop.0.store(true, Ordering::Relaxed);
+pub fn stop_load(load: State<LoadStop>) {
+    load.stop.store(true, Ordering::Relaxed);
 }

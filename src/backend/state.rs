@@ -83,7 +83,6 @@ impl Backend {
     }
 
     pub fn run_load(
-        &self,
         draft: RequestDraft,
         base_url: &str,
         total_vu: usize,
@@ -91,7 +90,8 @@ impl Backend {
         on_progress: std::sync::Arc<dyn Fn(LoadProgress) + Send + Sync>,
         stop: Arc<AtomicBool>,
     ) -> Result<LoadReport, Error> {
-        self.rt.block_on(run(
+        let rt: Runtime = Runtime::new().map_err(|err| Error::Network(err.to_string()))?;
+        rt.block_on(run(
             LoadSpec {
                 draft,
                 base_url: base_url.to_string(),
