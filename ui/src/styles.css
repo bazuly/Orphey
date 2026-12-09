@@ -434,6 +434,35 @@ input, textarea, select {
   font-size: 12px;
 }
 
+.auth-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+}
+
+.auth-pane label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth-pane input,
+.auth-pane select {
+  height: 28px;
+  padding: 0 8px;
+  color: var(--text);
+  background: #252525;
+  border: 1px solid #343434;
+  border-radius: 6px;
+}
+
+.auth-pane select { cursor: pointer; }
+.auth-pane input:focus,
+.auth-pane select:focus { border-color: #5a5a5a; }
+
 .kv-table {
   border: 1px solid var(--line);
   border-radius: 6px;

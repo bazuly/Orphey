@@ -12,6 +12,40 @@ use uuid::Uuid;
 
 // TODO все поделить сделать один орекстратор в commands.rs
 
+// auth block
+#[derive(Deserialize, Clone)]
+#[serde(tag = "scheme", rename_all = "lowercase")]
+pub enum RequestAuth {
+    None,
+    Bearer { token: String },
+}
+
+pub fn apply_auth(mut draft: RequestDraft, auth: &RequestAuth) -> RequestDraft {
+    let RequestAuth::Bearer { token } = auth else {
+        return draft;
+    };
+    let token = token.trim();
+    let token = token
+        .strip_prefix("Bearer ")
+        .or_else(|| token.strip_prefix("bearer "))
+        .unwrap_or(token)
+        .trim();
+    if token.is_empty() {
+        return draft;
+    }
+    let has_auth = draft
+        .headers
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case("authorization"));
+    if has_auth {
+        return draft;
+    }
+    draft
+        .headers
+        .push(("Authorization".into(), format!("Bearer {token}")));
+    draft
+}
+
 pub struct AppState(pub Arc<Mutex<Backend>>);
 
 fn parse_uuid(raw: &str, label: &str) -> Result<Uuid, String> {
@@ -120,6 +154,7 @@ pub struct SendRequestArgs {
     pub name: String,
     pub base_url: String,
     pub draft: RequestDraft,
+    pub auth: RequestAuth,
 }
 
 #[derive(Serialize)]
@@ -141,7 +176,7 @@ pub fn send_request(
     };
 
     let snapshot = backend
-        .send_http(args.draft.clone(), &args.base_url)
+        .send_http(apply_auth(args.draft.clone(), &args.auth), &args.base_url)
         .map_err(err_str)?;
 
     let saved = backend
@@ -163,6 +198,7 @@ pub struct LoadArgs {
     pub total_vu: usize,
     pub profile: LoadProfile,
     pub draft: RequestDraft,
+    pub auth: RequestAuth,
 }
 
 pub struct LoadStop {
@@ -202,7 +238,7 @@ pub async fn run_load(
             running,
         };
         Backend::run_load(
-            args.draft,
+            apply_auth(args.draft, &args.auth),
             &args.base_url,
             args.total_vu,
             args.profile,

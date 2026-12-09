@@ -5,8 +5,8 @@ use uuid::Uuid;
 
 use crate::error::Error;
 use crate::models::room::Room;
-use crate::repository::sql;
 use crate::repository::db::Db;
+use crate::repository::sql;
 
 pub struct RoomRepository {
     conn: Db,

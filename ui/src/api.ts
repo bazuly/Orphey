@@ -1,5 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Bootstrap, RequestDraft, Room, SavedRequest, ResponseSnapshot } from "./types";
+import type { Bootstrap, RequestDraft, Room, RoomAuth, SavedRequest, ResponseSnapshot } from "./types";
 
 export async function bootstrap(): Promise<Bootstrap> {
   return invoke("bootstrap");
@@ -65,6 +65,7 @@ export async function runLoad(payload: {
   total: number;
   profile: LoadProfile;
   draft: RequestDraft;
+  auth: RoomAuth;
 }): Promise<LoadReport> {
   return invoke("run_load", {
     args: {
@@ -72,6 +73,7 @@ export async function runLoad(payload: {
       total_vu: payload.total,
       profile: payload.profile,
       draft: payload.draft,
+      auth: payload.auth,
     },
   });
 }
@@ -82,6 +84,7 @@ export async function sendRequest(payload: {
   name: string;
   baseUrl: string;
   draft: RequestDraft;
+  auth: RoomAuth;
 }): Promise<SendResult> {
   return invoke("send_request", {
     args: {
@@ -90,6 +93,7 @@ export async function sendRequest(payload: {
       name: payload.name,
       base_url: payload.baseUrl,
       draft: payload.draft,
+      auth: payload.auth,
     },
   });
 }

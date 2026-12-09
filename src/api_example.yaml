@@ -1,0 +1,7277 @@
+openapi: 3.0.3
+info:
+  title: Grando Logistic API
+  version: 1.0.0
+  description: |-
+    Внутренний портал логистической компании.
+
+    **JWT:** `POST /api/auth/token/` с `username`/`password` → кнопка Authorize → вставить `access` (без слова Bearer).
+paths:
+  /api/accounts/invite-code/:
+    get:
+      operationId: accounts_invite_code_retrieve
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: accounts_invite_code_create
+      description: Ручная ротация кода приглашения.
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/accounts/me/:
+    get:
+      operationId: accounts_me_retrieve
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: accounts_me_partial_update
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/accounts/meetings/:
+    get:
+      operationId: accounts_meetings_list
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Meeting'
+          description: ''
+    post:
+      operationId: accounts_meetings_create
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeetingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MeetingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MeetingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+          description: ''
+  /api/accounts/meetings/{id}/:
+    get:
+      operationId: accounts_meetings_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+          description: ''
+    put:
+      operationId: accounts_meetings_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MeetingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MeetingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MeetingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+          description: ''
+    patch:
+      operationId: accounts_meetings_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMeetingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMeetingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMeetingRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Meeting'
+          description: ''
+    delete:
+      operationId: accounts_meetings_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/accounts/meetings/{id}/respond/:
+    post:
+      operationId: accounts_meetings_respond_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/accounts/register/:
+    post:
+      operationId: accounts_register_create
+      description: Регистрация только для сотрудников (по коду приглашения).
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Register'
+          description: ''
+  /api/accounts/reminders/:
+    get:
+      operationId: accounts_reminders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPersonalReminderList'
+          description: ''
+    post:
+      operationId: accounts_reminders_create
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalReminderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PersonalReminderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PersonalReminderRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalReminder'
+          description: ''
+  /api/accounts/reminders/{id}/:
+    get:
+      operationId: accounts_reminders_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalReminder'
+          description: ''
+    put:
+      operationId: accounts_reminders_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PersonalReminderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PersonalReminderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PersonalReminderRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalReminder'
+          description: ''
+    patch:
+      operationId: accounts_reminders_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalReminderRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalReminderRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPersonalReminderRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalReminder'
+          description: ''
+    delete:
+      operationId: accounts_reminders_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/accounts/roles/:
+    get:
+      operationId: accounts_roles_retrieve
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/accounts/users/search/:
+    get:
+      operationId: accounts_users_search_retrieve
+      tags:
+      - accounts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/analytics/import/:
+    post:
+      operationId: analytics_import_create
+      description: Загрузка Excel-отчёта прибыли (листы 2/5/10/20).
+      tags:
+      - analytics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/analytics/periods/:
+    get:
+      operationId: analytics_periods_list
+      tags:
+      - analytics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProfitMonthReport'
+          description: ''
+  /api/analytics/rows/:
+    get:
+      operationId: analytics_rows_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - analytics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedProfitVehicleRowList'
+          description: ''
+  /api/analytics/staff-notes/:
+    patch:
+      operationId: analytics_staff_notes_partial_update
+      description: Добавить / изменить / очистить заметку аналитика к машине за период.
+      tags:
+      - analytics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/analytics/summary/:
+    get:
+      operationId: analytics_summary_retrieve
+      tags:
+      - analytics
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/applications/:
+    get:
+      operationId: applications_list
+      description: Список поступивших заявлений — только начальник автоколонны.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLeaveApplicationList'
+          description: ''
+  /api/applications/{id}/:
+    get:
+      operationId: applications_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveApplication'
+          description: ''
+  /api/applications/{id}/download/:
+    get:
+      operationId: applications_download_retrieve
+      description: |-
+        Скачать Word-заявление.
+        Доступно только начальнику автоколонны и только после согласования (approved).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/applications/{id}/status/:
+    patch:
+      operationId: applications_status_partial_update
+      description: Смена статуса заявления — только начальник автоколонны.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - applications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/applications/submit/:
+    post:
+      operationId: applications_submit_create
+      description: Публичная подача заявления водителем (без аккаунта).
+      tags:
+      - applications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LeaveApplicationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LeaveApplicationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LeaveApplicationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LeaveApplication'
+          description: ''
+  /api/auth/token/:
+    post:
+      operationId: auth_token_create
+      description: |-
+        Takes a set of user credentials and returns an access and refresh JSON web
+        token pair to prove the authentication of those credentials.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /api/auth/token/refresh/:
+    post:
+      operationId: auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/claims/:
+    get:
+      operationId: claims_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - claims
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPossibleClaimList'
+          description: ''
+    post:
+      operationId: claims_create
+      tags:
+      - claims
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PossibleClaimRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PossibleClaimRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PossibleClaimRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PossibleClaim'
+          description: ''
+  /api/claims/{id}/:
+    get:
+      operationId: claims_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - claims
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PossibleClaim'
+          description: ''
+    patch:
+      operationId: claims_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - claims
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPossibleClaimRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPossibleClaimRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPossibleClaimRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PossibleClaim'
+          description: ''
+    delete:
+      operationId: claims_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - claims
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/client-orders/:
+    post:
+      operationId: client_orders_create
+      description: Публичная заявка клиента — без авторизации.
+      tags:
+      - client-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientOrderPublicCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClientOrderPublicCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientOrderPublicCreateRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientOrderPublicCreate'
+          description: ''
+  /api/client-orders/desk/:
+    get:
+      operationId: client_orders_desk_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - client-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedClientOrderStaffList'
+          description: ''
+  /api/client-orders/desk/{id}/:
+    get:
+      operationId: client_orders_desk_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - client-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientOrderStaff'
+          description: ''
+    patch:
+      operationId: client_orders_desk_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - client-orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedClientOrderStaffRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedClientOrderStaffRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedClientOrderStaffRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientOrderStaff'
+          description: ''
+  /api/client-orders/desk/{id}/deactivate/:
+    post:
+      operationId: client_orders_desk_deactivate_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - client-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/client-orders/desk/{id}/excel/:
+    get:
+      operationId: client_orders_desk_excel_retrieve
+      description: Скачать заявку в Excel по шаблону отдела.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - client-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/client-orders/desk/{id}/restore/:
+    post:
+      operationId: client_orders_desk_restore_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - client-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/client-orders/desk/archive/:
+    get:
+      operationId: client_orders_desk_archive_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - client-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedClientOrderStaffList'
+          description: ''
+  /api/client-orders/desk/export-preview/:
+    post:
+      operationId: client_orders_desk_export_preview_create
+      description: Собрать JSON для 1С. Отправка по HTTP — отдельным шагом позже.
+      tags:
+      - client-orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/client-room/login/:
+    post:
+      operationId: client_room_login_create
+      tags:
+      - client-room
+      security:
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/client-room/me/:
+    get:
+      operationId: client_room_me_retrieve
+      tags:
+      - client-room
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: client_room_me_partial_update
+      tags:
+      - client-room
+      responses:
+        '200':
+          description: No response body
+  /api/client-room/orders/:
+    get:
+      operationId: client_room_orders_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - client-room
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedClientOwnOrderList'
+          description: ''
+  /api/client-room/orders/{id}/location/:
+    get:
+      operationId: client_room_orders_location_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - client-room
+      responses:
+        '200':
+          description: No response body
+  /api/client-room/register/:
+    post:
+      operationId: client_room_register_create
+      description: Регистрация клиента
+      tags:
+      - client-room
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientRegisterRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClientRegisterRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClientRegisterRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientRegister'
+          description: ''
+  /api/dispatch/routes/:
+    get:
+      operationId: dispatch_routes_list
+      description: |-
+        Список активных отслеживаемых маршрутов ТС и создание нового отслеживания с чекпоинтами.
+
+        При `GET` по умолчанию синхронизирует координаты с Axenta, показывает температуру рефрижератора и проверяет прохождение контрольных точек.
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DispatchRoute'
+          description: ''
+    post:
+      operationId: dispatch_routes_create
+      description: |-
+        Список активных отслеживаемых маршрутов ТС и создание нового отслеживания с чекпоинтами.
+
+        При `GET` по умолчанию синхронизирует координаты с Axenta, показывает температуру рефрижератора и проверяет прохождение контрольных точек.
+      tags:
+      - dispatch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DispatchRouteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DispatchRouteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DispatchRouteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchRoute'
+          description: ''
+  /api/dispatch/routes/{id}/:
+    get:
+      operationId: dispatch_routes_retrieve
+      description: Получение, обновление и удаление отслеживаемого маршрута ТС.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchRoute'
+          description: ''
+    patch:
+      operationId: dispatch_routes_partial_update
+      description: Получение, обновление и удаление отслеживаемого маршрута ТС.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - dispatch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDispatchRouteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDispatchRouteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDispatchRouteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DispatchRoute'
+          description: ''
+    delete:
+      operationId: dispatch_routes_destroy
+      description: Получение, обновление и удаление отслеживаемого маршрута ТС.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/dispatch/routes/{id}/checkpoints/{checkpoint_id}/toggle/:
+    post:
+      operationId: dispatch_routes_checkpoints_toggle_create
+      description: Ставит или снимает ручную отметку прохождения точки.
+      parameters:
+      - in: path
+        name: checkpoint_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/dispatch/routes/{id}/finish/:
+    post:
+      operationId: dispatch_routes_finish_create
+      description: Завершает активный маршрут и убирает его с табло.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/dispatch/routes/{id}/sync/:
+    post:
+      operationId: dispatch_routes_sync_create
+      description: Синхронизирует один активный маршрут и возвращает его карточку.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/dispatch/routes/from-1c/:
+    get:
+      operationId: dispatch_routes_from_1c_retrieve
+      description: Пример JSON маршрута 1С для госномера `vehicle_plate`.
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    post:
+      operationId: dispatch_routes_from_1c_create
+      description: Создаёт или обновляет маршрут из JSON 1С.
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/dispatch/vehicles/{id}/location/:
+    get:
+      operationId: dispatch_vehicles_location_retrieve
+      description: Текущие координаты и адрес выбранной машины.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - dispatch
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/downtime/entries/:
+    put:
+      operationId: downtime_entries_update
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+    patch:
+      operationId: downtime_entries_partial_update
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/downtime/entries/bulk/:
+    post:
+      operationId: downtime_entries_bulk_create
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/downtime/import/fact/:
+    post:
+      operationId: downtime_import_fact_create
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/downtime/import/hours/:
+    post:
+      operationId: downtime_import_hours_create
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/downtime/matrix/:
+    get:
+      operationId: downtime_matrix_retrieve
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/downtime/vehicles/:
+    get:
+      operationId: downtime_vehicles_list
+      description: ТС для простоя — из единого справочника Документы на ТС.
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DowntimeVehicle'
+          description: ''
+    post:
+      operationId: downtime_vehicles_create
+      description: ТС для простоя — из единого справочника Документы на ТС.
+      tags:
+      - downtime
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DowntimeVehicleCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DowntimeVehicleCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DowntimeVehicleCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DowntimeVehicleCreate'
+          description: ''
+  /api/downtime/vehicles/{id}/:
+    get:
+      operationId: downtime_vehicles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DowntimeVehicle'
+          description: ''
+    put:
+      operationId: downtime_vehicles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - downtime
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DowntimeVehiclePatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DowntimeVehiclePatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DowntimeVehiclePatchRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DowntimeVehiclePatch'
+          description: ''
+    patch:
+      operationId: downtime_vehicles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - downtime
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDowntimeVehiclePatchRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDowntimeVehiclePatchRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDowntimeVehiclePatchRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DowntimeVehiclePatch'
+          description: ''
+    delete:
+      operationId: downtime_vehicles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - downtime
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/drivers/:
+    get:
+      operationId: drivers_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - drivers
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedDriverCardListList'
+          description: ''
+    post:
+      operationId: drivers_create
+      tags:
+      - drivers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverCardWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DriverCardWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DriverCardWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverCardWrite'
+          description: ''
+  /api/drivers/{id}/:
+    get:
+      operationId: drivers_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverCardDetail'
+          description: ''
+    put:
+      operationId: drivers_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DriverCardWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DriverCardWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DriverCardWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverCardWrite'
+          description: ''
+    patch:
+      operationId: drivers_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverCardWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverCardWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedDriverCardWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverCardWrite'
+          description: ''
+    delete:
+      operationId: drivers_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/drivers/{id}/documents/:
+    post:
+      operationId: drivers_documents_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DriverDocumentUploadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/DriverDocumentUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DriverDocumentUpload'
+          description: ''
+  /api/drivers/{id}/documents/{doc_id}/:
+    delete:
+      operationId: drivers_documents_destroy
+      parameters:
+      - in: path
+        name: doc_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/drivers/{id}/documents/{doc_id}/download/:
+    get:
+      operationId: drivers_documents_download_retrieve
+      parameters:
+      - in: path
+        name: doc_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/drivers/{id}/documents/download-all/:
+    get:
+      operationId: drivers_documents_download_all_retrieve
+      description: Скачать все документы водителя одним ZIP (кэш собирается в Celery).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - drivers
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/faq/:
+    get:
+      operationId: faq_list
+      description: Публичный список FAQ для всех (включая водителей без аккаунта).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - faq
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFAQItemList'
+          description: ''
+  /api/faq/manage/:
+    get:
+      operationId: faq_manage_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - faq
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFAQItemList'
+          description: ''
+    post:
+      operationId: faq_manage_create
+      tags:
+      - faq
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FAQItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FAQItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FAQItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FAQItem'
+          description: ''
+  /api/faq/manage/{id}/:
+    get:
+      operationId: faq_manage_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - faq
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FAQItem'
+          description: ''
+    put:
+      operationId: faq_manage_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - faq
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FAQItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FAQItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FAQItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FAQItem'
+          description: ''
+    patch:
+      operationId: faq_manage_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - faq
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFAQItemRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFAQItemRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFAQItemRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FAQItem'
+          description: ''
+    delete:
+      operationId: faq_manage_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - faq
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/fleet/:
+    get:
+      operationId: fleet_list
+      description: Список / создание карточек — любой авторизованный.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedFleetVehicleListList'
+          description: ''
+    post:
+      operationId: fleet_create
+      description: Список / создание карточек — любой авторизованный.
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FleetVehicleWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FleetVehicleWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FleetVehicleWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetVehicleWrite'
+          description: ''
+  /api/fleet/{id}/:
+    get:
+      operationId: fleet_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetVehicleDetail'
+          description: ''
+    put:
+      operationId: fleet_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FleetVehicleWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/FleetVehicleWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/FleetVehicleWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetVehicleWrite'
+          description: ''
+    patch:
+      operationId: fleet_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedFleetVehicleWriteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedFleetVehicleWriteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedFleetVehicleWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FleetVehicleWrite'
+          description: ''
+    delete:
+      operationId: fleet_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/fleet/{id}/documents/:
+    post:
+      operationId: fleet_documents_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/VehicleDocumentUploadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/VehicleDocumentUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VehicleDocumentUpload'
+          description: ''
+  /api/fleet/{id}/documents/{doc_id}/:
+    delete:
+      operationId: fleet_documents_destroy
+      parameters:
+      - in: path
+        name: doc_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/fleet/{id}/documents/{doc_id}/download/:
+    get:
+      operationId: fleet_documents_download_retrieve
+      parameters:
+      - in: path
+        name: doc_id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/fleet/{id}/documents/download-all/:
+    get:
+      operationId: fleet_documents_download_all_retrieve
+      description: Скачать все документы машины одним ZIP (кэш собирается в Celery).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - fleet
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/guides/instructions/:
+    get:
+      operationId: guides_instructions_list
+      description: Мини-гайд по должностной инструкции — публично.
+      tags:
+      - guides
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DriverInstructionSection'
+          description: ''
+  /api/guides/wage-regulations/:
+    get:
+      operationId: guides_wage_regulations_list
+      description: Список положений о ЗП по категориям — публично.
+      tags:
+      - guides
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/WageRegulation'
+          description: ''
+  /api/guides/wage-regulations/{slug}/download/:
+    get:
+      operationId: guides_wage_regulations_download_retrieve
+      description: Скачать положение о ЗП в Word.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - guides
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/loads/:
+    get:
+      operationId: loads_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLoadOfferList'
+          description: ''
+    post:
+      operationId: loads_create
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadOfferRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoadOfferRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoadOfferRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOffer'
+          description: ''
+  /api/loads/{id}/:
+    get:
+      operationId: loads_retrieve
+      description: |-
+        GET — менеджер/логист.
+        PATCH — менеджер правит поля своей заявки только в статусе «На рассмотрении».
+        DELETE — мягкое удаление с доски (история в кабинете сохраняется).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOffer'
+          description: ''
+    put:
+      operationId: loads_update
+      description: |-
+        GET — менеджер/логист.
+        PATCH — менеджер правит поля своей заявки только в статусе «На рассмотрении».
+        DELETE — мягкое удаление с доски (история в кабинете сохраняется).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadOfferRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoadOfferRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoadOfferRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOffer'
+          description: ''
+    patch:
+      operationId: loads_partial_update
+      description: |-
+        GET — менеджер/логист.
+        PATCH — менеджер правит поля своей заявки только в статусе «На рассмотрении».
+        DELETE — мягкое удаление с доски (история в кабинете сохраняется).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOffer'
+          description: ''
+    delete:
+      operationId: loads_destroy
+      description: |-
+        GET — менеджер/логист.
+        PATCH — менеджер правит поля своей заявки только в статусе «На рассмотрении».
+        DELETE — мягкое удаление с доски (история в кабинете сохраняется).
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/loads/{id}/notes/:
+    get:
+      operationId: loads_notes_list
+      description: Личные заметки менеджера по своей заявке.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LoadOfferNote'
+          description: ''
+    post:
+      operationId: loads_notes_create
+      description: Личные заметки менеджера по своей заявке.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadOfferNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoadOfferNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoadOfferNoteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferNote'
+          description: ''
+  /api/loads/{id}/notes/{note_pk}/:
+    get:
+      operationId: loads_notes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: note_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferNote'
+          description: ''
+    put:
+      operationId: loads_notes_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: note_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadOfferNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoadOfferNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoadOfferNoteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferNote'
+          description: ''
+    patch:
+      operationId: loads_notes_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: note_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferNoteRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferNoteRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferNoteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferNote'
+          description: ''
+    delete:
+      operationId: loads_notes_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - in: path
+        name: note_pk
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/loads/{id}/status/:
+    patch:
+      operationId: loads_status_partial_update
+      description: Смена статуса — только логист.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/loads/cities/:
+    get:
+      operationId: loads_cities_retrieve
+      description: 'Автодополнение городов: ?q=санк → список совпадений.'
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/loads/geo/reverse/:
+    get:
+      operationId: loads_geo_reverse_retrieve
+      description: 'Обратное геокодирование: lat/lon → адрес (Nominatim).'
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/loads/geo/route/:
+    post:
+      operationId: loads_geo_route_create
+      description: |-
+        Маршрут по дорогам (OSRM).
+        POST {"points": [{"lat", "lon"}, ...]} — минимум 2 точки.
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/loads/geo/search/:
+    get:
+      operationId: loads_geo_search_retrieve
+      description: 'Прямое геокодирование: текст адреса → координаты (Nominatim).'
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/loads/templates/:
+    get:
+      operationId: loads_templates_list
+      description: Личные шаблоны частых заявок менеджера.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedLoadOfferTemplateList'
+          description: ''
+    post:
+      operationId: loads_templates_create
+      description: Личные шаблоны частых заявок менеджера.
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadOfferTemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoadOfferTemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoadOfferTemplateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferTemplate'
+          description: ''
+  /api/loads/templates/{id}/:
+    get:
+      operationId: loads_templates_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferTemplate'
+          description: ''
+    put:
+      operationId: loads_templates_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoadOfferTemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/LoadOfferTemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/LoadOfferTemplateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferTemplate'
+          description: ''
+    patch:
+      operationId: loads_templates_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferTemplateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferTemplateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedLoadOfferTemplateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoadOfferTemplate'
+          description: ''
+    delete:
+      operationId: loads_templates_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/loads/templates/{id}/use/:
+    post:
+      operationId: loads_templates_use_create
+      description: Отметить использование шаблона (счётчик) и вернуть актуальные данные.
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - loads
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/notifications/:
+    get:
+      operationId: notifications_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationList'
+          description: ''
+  /api/notifications/{id}/read/:
+    post:
+      operationId: notifications_read_create
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/notifications/mark-all-read/:
+    post:
+      operationId: notifications_mark_all_read_create
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/notifications/unread-count/:
+    get:
+      operationId: notifications_unread_count_retrieve
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/transport/archive/:
+    get:
+      operationId: transport_archive_list
+      description: Архив удалённых записей сводки — только суперпользователь (хранить
+        3 месяца).
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTransportUnitList'
+          description: ''
+  /api/transport/live/:
+    get:
+      operationId: transport_live_retrieve
+      description: Отображение ТС или П/П в транспортной сводке через AxnetaAPI
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/transport/locations/:
+    get:
+      operationId: transport_locations_list
+      description: Справочник мест нахождения ТС — для выбора в формах и фильтрах.
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TransportLocation'
+          description: ''
+  /api/transport/mechanics/:
+    get:
+      operationId: transport_mechanics_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTransportUnitList'
+          description: ''
+    post:
+      operationId: transport_mechanics_create
+      tags:
+      - transport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+  /api/transport/mechanics/{id}/:
+    get:
+      operationId: transport_mechanics_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+    put:
+      operationId: transport_mechanics_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+    patch:
+      operationId: transport_mechanics_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportUnitRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+    delete:
+      operationId: transport_mechanics_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/transport/public/:
+    get:
+      operationId: transport_public_list
+      description: |-
+        Общая сводка по состоянию транспорта.
+        Только для авторизованных сотрудников.
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicTransportUnitList'
+          description: ''
+  /api/transport/public/manage/:
+    get:
+      operationId: transport_public_manage_list
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTransportUnitList'
+          description: ''
+    post:
+      operationId: transport_public_manage_create
+      tags:
+      - transport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+  /api/transport/public/manage/{id}/:
+    get:
+      operationId: transport_public_manage_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+    put:
+      operationId: transport_public_manage_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TransportUnitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+    patch:
+      operationId: transport_public_manage_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportUnitRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportUnitRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTransportUnitRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransportUnit'
+          description: ''
+    delete:
+      operationId: transport_public_manage_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - transport
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+components:
+  schemas:
+    ApplicationTypeEnum:
+      enum:
+      - vacation
+      - unpaid
+      - resignation
+      type: string
+      description: |-
+        * `vacation` - Ежегодный оплачиваемый отпуск
+        * `unpaid` - Отпуск за свой счет
+        * `resignation` - Увольнение
+    BlankEnum:
+      enum:
+      - ''
+    CargoModeEnum:
+      enum:
+      - none
+      - cooled
+      - frozen
+      type: string
+      description: |-
+        * `none` - Без режима
+        * `cooled` - Охлаждёнка
+        * `frozen` - Заморозка
+    CategoryDccEnum:
+      enum:
+      - two_point_five
+      - four_tone
+      - ten_tone
+      - twenty_tons
+      type: string
+      description: |-
+        * `two_point_five` - 2.5 тонны
+        * `four_tone` - 4 тонны
+        * `ten_tone` - 10 тонн
+        * `twenty_tons` - 20 тонн
+    ClientOrderPublicCreate:
+      type: object
+      properties:
+        inn:
+          type: string
+          title: ИНН
+          maxLength: 12
+        kpp:
+          type: string
+          title: КПП
+          maxLength: 9
+        client_name:
+          type: string
+          title: Клиент
+          maxLength: 255
+        waybill_number:
+          type: string
+          title: Номер накладной
+          maxLength: 128
+        comment:
+          type: string
+          title: Комментарий клиента
+        load_at:
+          type: string
+          format: date-time
+          title: Погрузка
+        unload_at:
+          type: string
+          format: date-time
+          title: Выгрузка
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка, ₽
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Паллеты
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+      required:
+      - load_at
+      - pallet_count
+      - rate_amount
+      - tonnage
+      - unload_at
+    ClientOrderPublicCreateRequest:
+      type: object
+      properties:
+        inn:
+          type: string
+          title: ИНН
+          maxLength: 12
+        kpp:
+          type: string
+          title: КПП
+          maxLength: 9
+        client_name:
+          type: string
+          title: Клиент
+          maxLength: 255
+        waybill_number:
+          type: string
+          title: Номер накладной
+          maxLength: 128
+        comment:
+          type: string
+          title: Комментарий клиента
+        load_at:
+          type: string
+          format: date-time
+          title: Погрузка
+        unload_at:
+          type: string
+          format: date-time
+          title: Выгрузка
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка, ₽
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Паллеты
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        load_addresses:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 512
+          writeOnly: true
+          minItems: 1
+        unload_addresses:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 512
+          writeOnly: true
+          minItems: 1
+      required:
+      - load_addresses
+      - load_at
+      - pallet_count
+      - rate_amount
+      - tonnage
+      - unload_addresses
+      - unload_at
+    ClientOrderShoulder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        sequence:
+          type: integer
+          readOnly: true
+          title: Порядок
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: Тип
+        address:
+          type: string
+          title: Адрес
+          maxLength: 512
+        planned_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: План
+        note:
+          type: string
+          title: Примечание
+          maxLength: 255
+      required:
+      - address
+      - id
+      - kind
+      - sequence
+    ClientOrderShoulderRequest:
+      type: object
+      properties:
+        kind:
+          allOf:
+          - $ref: '#/components/schemas/KindEnum'
+          title: Тип
+        address:
+          type: string
+          minLength: 1
+          title: Адрес
+          maxLength: 512
+        planned_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: План
+        note:
+          type: string
+          title: Примечание
+          maxLength: 255
+      required:
+      - address
+      - kind
+    ClientOrderStaff:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        inn:
+          type: string
+          title: ИНН
+          maxLength: 12
+        client_name:
+          type: string
+          title: Клиент
+          maxLength: 255
+        waybill_number:
+          type: string
+          title: Номер накладной
+          maxLength: 128
+        comment:
+          type: string
+          title: Комментарий клиента
+        load_at:
+          type: string
+          format: date-time
+          title: Погрузка
+        unload_at:
+          type: string
+          format: date-time
+          title: Выгрузка
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка, ₽
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        vat_mode_display:
+          type: string
+          readOnly: true
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Паллеты
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим
+        cargo_mode_display:
+          type: string
+          readOnly: true
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        is_ftl:
+          type: boolean
+          title: FTL (полная загрузка)
+        assigned_vehicle:
+          type: integer
+          nullable: true
+        assigned_vehicle_plate:
+          type: string
+          readOnly: true
+        shoulders:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientOrderShoulder'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assigned_vehicle_plate
+      - cargo_mode_display
+      - created_at
+      - id
+      - load_at
+      - pallet_count
+      - rate_amount
+      - shoulders
+      - tonnage
+      - unload_at
+      - updated_at
+      - vat_mode_display
+    ClientOwnOrder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        client_name:
+          type: string
+          readOnly: true
+          title: Клиент
+        inn:
+          type: string
+          readOnly: true
+          title: ИНН
+        waybill_number:
+          type: string
+          readOnly: true
+          title: Номер накладной
+        load_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Погрузка
+        unload_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Выгрузка
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          title: Ставка, ₽
+        processed:
+          type: boolean
+          readOnly: true
+          title: Заявка обработана
+        status_label:
+          type: string
+          readOnly: true
+        can_track:
+          type: boolean
+          readOnly: true
+        shoulders:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientOrderShoulder'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - can_track
+      - client_name
+      - created_at
+      - id
+      - inn
+      - load_at
+      - processed
+      - rate_amount
+      - shoulders
+      - status_label
+      - unload_at
+      - waybill_number
+    ClientRegister:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          title: Название орагнизации клиента
+          maxLength: 128
+        email:
+          type: string
+          format: email
+          title: Почта клиента
+          maxLength: 128
+        inn:
+          type: string
+          title: ИНН
+          maxLength: 12
+        kpp:
+          type: string
+          title: КПП
+          maxLength: 9
+        is_active:
+          type: boolean
+          title: Активен пользователь
+      required:
+      - email
+      - id
+      - inn
+      - kpp
+      - name
+    ClientRegisterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          title: Название орагнизации клиента
+          maxLength: 128
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        password_confirm:
+          type: string
+          writeOnly: true
+          minLength: 1
+        email:
+          type: string
+          format: email
+          minLength: 1
+          title: Почта клиента
+          maxLength: 128
+        inn:
+          type: string
+          minLength: 1
+          title: ИНН
+          maxLength: 12
+        kpp:
+          type: string
+          minLength: 1
+          title: КПП
+          maxLength: 9
+        is_active:
+          type: boolean
+          title: Активен пользователь
+      required:
+      - email
+      - inn
+      - kpp
+      - name
+      - password
+      - password_confirm
+    DispatchCheckpoint:
+      type: object
+      description: Выходной сериализатор контрольной точки маршрута с текущим расстоянием
+        до ТС.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        order:
+          type: integer
+          readOnly: true
+          title: Порядок точки
+        address:
+          type: string
+          readOnly: true
+          title: Адрес / ориентир
+        lat:
+          type: number
+          format: double
+          readOnly: true
+          title: Широта
+        lng:
+          type: number
+          format: double
+          readOnly: true
+          title: Долгота
+        radius_m:
+          type: integer
+          readOnly: true
+          title: Радиус зоны (м)
+        is_passed:
+          type: boolean
+          readOnly: true
+          title: Точка пройдена
+        passed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Пройдена в
+        distance_m:
+          type: integer
+          nullable: true
+          readOnly: true
+      required:
+      - address
+      - distance_m
+      - id
+      - is_passed
+      - lat
+      - lng
+      - order
+      - passed_at
+      - radius_m
+    DispatchCheckpointInput:
+      type: object
+      description: Входной сериализатор контрольной точки при создании или редактировании
+        маршрута.
+      properties:
+        address:
+          type: string
+          default: ''
+          maxLength: 512
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        lon:
+          type: number
+          format: double
+          nullable: true
+        radius_m:
+          type: integer
+          maximum: 50000
+          minimum: 50
+          default: 500
+        is_passed:
+          type: boolean
+          default: false
+    DispatchCheckpointInputRequest:
+      type: object
+      description: Входной сериализатор контрольной точки при создании или редактировании
+        маршрута.
+      properties:
+        address:
+          type: string
+          default: ''
+          maxLength: 512
+        lat:
+          type: number
+          format: double
+          nullable: true
+        lng:
+          type: number
+          format: double
+          nullable: true
+        lon:
+          type: number
+          format: double
+          nullable: true
+        radius_m:
+          type: integer
+          maximum: 50000
+          minimum: 50
+          default: 500
+        is_passed:
+          type: boolean
+          default: false
+    DispatchRoute:
+      type: object
+      description: |-
+        Сериализатор отслеживаемого маршрута ТС для табло диспетчерской.
+
+        Вместе с координатами отдаёт чекпоинты и статус прохождения.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Название рейса / комментарий
+          maxLength: 255
+        external_document:
+          type: string
+          readOnly: true
+          title: Номер МЛ из 1С
+        assigned_vehicle:
+          type: integer
+        assigned_vehicle_plate:
+          type: string
+          readOnly: true
+        assigned_vehicle_brand:
+          type: string
+          readOnly: true
+        axenta_id:
+          type: integer
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Создал диспетчер
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Активен
+        last_lat:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+          title: Последняя широта ТС
+        last_lng:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+          title: Последняя долгота ТС
+        last_position_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Координаты обновлены в
+        last_temperature:
+          type: number
+          format: double
+          readOnly: true
+          nullable: true
+          title: Температура рефрижератора, °C
+        show_temperature:
+          type: boolean
+          readOnly: true
+        position_available:
+          type: boolean
+          readOnly: true
+        completed_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Маршрут завершён в
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Создано
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Обновлено
+        checkpoints:
+          type: array
+          items:
+            $ref: '#/components/schemas/DispatchCheckpoint'
+          readOnly: true
+        passed_count:
+          type: integer
+          readOnly: true
+        total_count:
+          type: integer
+          readOnly: true
+        all_passed:
+          type: boolean
+          readOnly: true
+        final_passed:
+          type: boolean
+          readOnly: true
+      required:
+      - all_passed
+      - assigned_vehicle
+      - assigned_vehicle_brand
+      - assigned_vehicle_plate
+      - axenta_id
+      - checkpoints
+      - completed_at
+      - created_at
+      - created_by
+      - created_by_name
+      - external_document
+      - final_passed
+      - id
+      - is_active
+      - last_lat
+      - last_lng
+      - last_position_at
+      - last_temperature
+      - passed_count
+      - position_available
+      - show_temperature
+      - total_count
+      - updated_at
+    DispatchRouteRequest:
+      type: object
+      description: |-
+        Сериализатор отслеживаемого маршрута ТС для табло диспетчерской.
+
+        Вместе с координатами отдаёт чекпоинты и статус прохождения.
+      properties:
+        title:
+          type: string
+          title: Название рейса / комментарий
+          maxLength: 255
+        assigned_vehicle:
+          type: integer
+        checkpoints_input:
+          type: array
+          items:
+            $ref: '#/components/schemas/DispatchCheckpointInputRequest'
+          writeOnly: true
+      required:
+      - assigned_vehicle
+    DocType00aEnum:
+      enum:
+      - sts
+      - pts
+      - photo
+      - insurance
+      - diagnostic
+      - other
+      type: string
+      description: |-
+        * `sts` - СТС (скан)
+        * `pts` - ПТС / ЭПТС
+        * `photo` - Фото
+        * `insurance` - Страховка
+        * `diagnostic` - Диагностическая карта
+        * `other` - Прочее
+    DocTypeEebEnum:
+      enum:
+      - passport
+      - license
+      - photo
+      - other
+      type: string
+      description: |-
+        * `passport` - Паспорт
+        * `license` - Водительское удостоверение
+        * `photo` - Фото
+        * `other` - Прочее
+    DowntimeVehicle:
+      type: object
+      description: Список ТС для простоя — карточки флота в совместимом формате.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        plate_raw:
+          type: string
+          readOnly: true
+        plate_normalized:
+          type: string
+          readOnly: true
+          title: Госномер нормализованный
+        brand_model:
+          type: string
+          readOnly: true
+          title: Марка / модель
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          readOnly: true
+          title: Категория
+        is_active:
+          type: boolean
+          readOnly: true
+          title: В парке
+        sort_order:
+          type: integer
+          readOnly: true
+          title: Порядок
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - brand_model
+      - category
+      - created_at
+      - id
+      - is_active
+      - plate_normalized
+      - plate_raw
+      - sort_order
+      - updated_at
+    DowntimeVehicleCreate:
+      type: object
+      properties:
+        plate_raw:
+          type: string
+          maxLength: 64
+        brand_model:
+          type: string
+          maxLength: 128
+        category:
+          type: string
+          maxLength: 128
+        sort_order:
+          type: integer
+          minimum: 0
+      required:
+      - plate_raw
+    DowntimeVehicleCreateRequest:
+      type: object
+      properties:
+        plate_raw:
+          type: string
+          minLength: 1
+          maxLength: 64
+        brand_model:
+          type: string
+          maxLength: 128
+        category:
+          type: string
+          maxLength: 128
+        sort_order:
+          type: integer
+          minimum: 0
+      required:
+      - plate_raw
+    DowntimeVehiclePatch:
+      type: object
+      properties:
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        is_active:
+          type: boolean
+          title: В парке
+        plate_number:
+          type: string
+          title: Госномер
+          maxLength: 64
+      required:
+      - plate_number
+    DowntimeVehiclePatchRequest:
+      type: object
+      properties:
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        is_active:
+          type: boolean
+          title: В парке
+        plate_number:
+          type: string
+          minLength: 1
+          title: Госномер
+          maxLength: 64
+      required:
+      - plate_number
+    DriverCardDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          title: ФИО
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата рождения
+        birth_place:
+          type: string
+          title: Место рождения
+          maxLength: 512
+        registration_address:
+          type: string
+          title: Адрес регистрации
+          maxLength: 512
+        passport_series:
+          type: string
+          title: 'Паспорт: серия'
+          maxLength: 16
+        passport_number:
+          type: string
+          title: 'Паспорт: номер'
+          maxLength: 32
+        passport_issued_by:
+          type: string
+          title: 'Паспорт: кем выдан'
+          maxLength: 512
+        passport_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: 'Паспорт: дата выдачи'
+        passport_department_code:
+          type: string
+          title: Код подразделения
+          maxLength: 32
+        license_number:
+          type: string
+          title: Водительское удостоверение
+          maxLength: 64
+        license_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: Дата выдачи ВУ
+        forland_vehicle:
+          type: string
+          title: Закреплённая ТС
+          description: Госномер закреплённого ТС, например М320ЕЕ147
+          maxLength: 64
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: Активен
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverDocument'
+          readOnly: true
+        documents_count:
+          type: integer
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - created_by_name
+      - documents
+      - documents_count
+      - full_name
+      - id
+      - updated_at
+    DriverCardList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        full_name:
+          type: string
+          title: ФИО
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата рождения
+        forland_vehicle:
+          type: string
+          title: Закреплённая ТС
+          description: Госномер закреплённого ТС, например М320ЕЕ147
+          maxLength: 64
+        license_number:
+          type: string
+          title: Водительское удостоверение
+          maxLength: 64
+        is_active:
+          type: boolean
+          title: Активен
+        documents_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - documents_count
+      - full_name
+      - id
+      - updated_at
+    DriverCardWrite:
+      type: object
+      properties:
+        full_name:
+          type: string
+          title: ФИО
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата рождения
+        birth_place:
+          type: string
+          title: Место рождения
+          maxLength: 512
+        registration_address:
+          type: string
+          title: Адрес регистрации
+          maxLength: 512
+        passport_series:
+          type: string
+          title: 'Паспорт: серия'
+          maxLength: 16
+        passport_number:
+          type: string
+          title: 'Паспорт: номер'
+          maxLength: 32
+        passport_issued_by:
+          type: string
+          title: 'Паспорт: кем выдан'
+          maxLength: 512
+        passport_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: 'Паспорт: дата выдачи'
+        passport_department_code:
+          type: string
+          title: Код подразделения
+          maxLength: 32
+        license_number:
+          type: string
+          title: Водительское удостоверение
+          maxLength: 64
+        license_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: Дата выдачи ВУ
+        forland_vehicle:
+          type: string
+          title: Закреплённая ТС
+          description: Госномер закреплённого ТС, например М320ЕЕ147
+          maxLength: 64
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: Активен
+      required:
+      - full_name
+    DriverCardWriteRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          title: ФИО
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата рождения
+        birth_place:
+          type: string
+          title: Место рождения
+          maxLength: 512
+        registration_address:
+          type: string
+          title: Адрес регистрации
+          maxLength: 512
+        passport_series:
+          type: string
+          title: 'Паспорт: серия'
+          maxLength: 16
+        passport_number:
+          type: string
+          title: 'Паспорт: номер'
+          maxLength: 32
+        passport_issued_by:
+          type: string
+          title: 'Паспорт: кем выдан'
+          maxLength: 512
+        passport_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: 'Паспорт: дата выдачи'
+        passport_department_code:
+          type: string
+          title: Код подразделения
+          maxLength: 32
+        license_number:
+          type: string
+          title: Водительское удостоверение
+          maxLength: 64
+        license_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: Дата выдачи ВУ
+        forland_vehicle:
+          type: string
+          title: Закреплённая ТС
+          description: Госномер закреплённого ТС, например М320ЕЕ147
+          maxLength: 64
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: Активен
+      required:
+      - full_name
+    DriverDocument:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        doc_type:
+          allOf:
+          - $ref: '#/components/schemas/DocTypeEebEnum'
+          title: Тип документа
+        doc_type_display:
+          type: string
+          readOnly: true
+        file:
+          type: string
+          format: uri
+          title: Файл
+        file_url:
+          type: string
+          nullable: true
+          readOnly: true
+        filename:
+          type: string
+          readOnly: true
+        uploaded_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        uploaded_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - doc_type_display
+      - file
+      - file_url
+      - filename
+      - id
+      - title
+      - uploaded_at
+      - uploaded_by
+      - uploaded_by_name
+    DriverDocumentUpload:
+      type: object
+      properties:
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        doc_type:
+          allOf:
+          - $ref: '#/components/schemas/DocTypeEebEnum'
+          title: Тип документа
+        file:
+          type: string
+          format: uri
+          title: Файл
+      required:
+      - file
+      - title
+    DriverDocumentUploadRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 255
+        doc_type:
+          allOf:
+          - $ref: '#/components/schemas/DocTypeEebEnum'
+          title: Тип документа
+        file:
+          type: string
+          format: binary
+          title: Файл
+      required:
+      - file
+      - title
+    DriverInstructionSection:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Заголовок
+          maxLength: 255
+        body:
+          type: string
+          title: Текст
+        order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+      required:
+      - body
+      - id
+      - title
+    FAQItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        question:
+          type: string
+          title: Вопрос
+          maxLength: 500
+        answer:
+          type: string
+          title: Ответ
+        category:
+          type: string
+          title: Категория
+          maxLength: 128
+        order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        is_published:
+          type: boolean
+          title: Опубликовано
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - answer
+      - id
+      - question
+      - updated_at
+    FAQItemRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 1
+          title: Вопрос
+          maxLength: 500
+        answer:
+          type: string
+          minLength: 1
+          title: Ответ
+        category:
+          type: string
+          title: Категория
+          maxLength: 128
+        order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        is_published:
+          type: boolean
+          title: Опубликовано
+      required:
+      - answer
+      - question
+    FleetVehicleDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        plate_number:
+          type: string
+          title: Госномер
+          maxLength: 64
+        plate_normalized:
+          type: string
+          readOnly: true
+          title: Госномер нормализованный
+        unit_type:
+          allOf:
+          - $ref: '#/components/schemas/UnitTypeEnum'
+          title: Тип
+        unit_type_display:
+          type: string
+          readOnly: true
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        vin:
+          type: string
+          maxLength: 64
+        year:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          title: Год выпуска
+        color:
+          type: string
+          title: Цвет
+          maxLength: 64
+        axenta_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          title: Уникальный ID Axenta
+        sts_number:
+          type: string
+          title: СТС
+          maxLength: 64
+        pts_number:
+          type: string
+          title: ПТС / ЭПТС
+          maxLength: 64
+        ownership:
+          type: string
+          title: Собственник / лизинг
+          maxLength: 255
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: В парке
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/VehicleDocument'
+          readOnly: true
+        documents_count:
+          type: integer
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - created_by
+      - created_by_name
+      - documents
+      - documents_count
+      - id
+      - plate_normalized
+      - plate_number
+      - unit_type_display
+      - updated_at
+    FleetVehicleList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        plate_number:
+          type: string
+          title: Госномер
+          maxLength: 64
+        plate_normalized:
+          type: string
+          title: Госномер нормализованный
+          maxLength: 64
+        unit_type:
+          allOf:
+          - $ref: '#/components/schemas/UnitTypeEnum'
+          title: Тип
+        unit_type_display:
+          type: string
+          readOnly: true
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        vin:
+          type: string
+          maxLength: 64
+        year:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          title: Год выпуска
+        color:
+          type: string
+          title: Цвет
+          maxLength: 64
+        axenta_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          title: Уникальный ID Axenta
+        is_active:
+          type: boolean
+          title: В парке
+        documents_count:
+          type: integer
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - documents_count
+      - id
+      - plate_number
+      - unit_type_display
+      - updated_at
+    FleetVehicleWrite:
+      type: object
+      properties:
+        plate_number:
+          type: string
+          title: Госномер
+          maxLength: 64
+        unit_type:
+          allOf:
+          - $ref: '#/components/schemas/UnitTypeEnum'
+          title: Тип
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        vin:
+          type: string
+          maxLength: 64
+        year:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          title: Год выпуска
+        color:
+          type: string
+          title: Цвет
+          maxLength: 64
+        axenta_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          title: Уникальный ID Axenta
+        sts_number:
+          type: string
+          title: СТС
+          maxLength: 64
+        pts_number:
+          type: string
+          title: ПТС / ЭПТС
+          maxLength: 64
+        ownership:
+          type: string
+          title: Собственник / лизинг
+          maxLength: 255
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: В парке
+      required:
+      - plate_number
+    FleetVehicleWriteRequest:
+      type: object
+      properties:
+        plate_number:
+          type: string
+          minLength: 1
+          title: Госномер
+          maxLength: 64
+        unit_type:
+          allOf:
+          - $ref: '#/components/schemas/UnitTypeEnum'
+          title: Тип
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        vin:
+          type: string
+          maxLength: 64
+        year:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          title: Год выпуска
+        color:
+          type: string
+          title: Цвет
+          maxLength: 64
+        axenta_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          title: Уникальный ID Axenta
+        sts_number:
+          type: string
+          title: СТС
+          maxLength: 64
+        pts_number:
+          type: string
+          title: ПТС / ЭПТС
+          maxLength: 64
+        ownership:
+          type: string
+          title: Собственник / лизинг
+          maxLength: 255
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: В парке
+      required:
+      - plate_number
+    KindEnum:
+      enum:
+      - pickup
+      - delivery
+      - transit
+      type: string
+      description: |-
+        * `pickup` - Погрузка
+        * `delivery` - Выгрузка
+        * `transit` - Промежуточное плечо
+    LeaveApplication:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        application_type:
+          allOf:
+          - $ref: '#/components/schemas/ApplicationTypeEnum'
+          title: Тип заявления
+        application_type_display:
+          type: string
+          readOnly: true
+        full_name:
+          type: string
+          title: ФИО водителя
+          maxLength: 255
+        position:
+          type: string
+          title: Должность
+          description: 'В родительном падеже для шапки: от … (например: водителя-экспедитора)'
+          maxLength: 128
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 32
+        personnel_number:
+          type: string
+          title: Табельный номер
+          description: Не используется в форме, поле сохранено для совместимости
+          maxLength: 64
+        convoy_name:
+          type: string
+          title: Автоколонна
+          description: Не используется в форме, поле сохранено для совместимости
+          maxLength: 128
+        date_from:
+          type: string
+          format: date
+          title: Дата с / дата увольнения
+        date_to:
+          type: string
+          format: date
+          nullable: true
+          title: Дата по
+        reason:
+          type: string
+          title: Основание / комментарий
+          description: Для отпуска за свой счет можно указать причину
+        template_payload:
+          title: Данные шаблона
+          description: Расширяемые поля под бланк заявления
+        status:
+          allOf:
+          - $ref: '#/components/schemas/LeaveApplicationStatusEnum'
+          readOnly: true
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        staff_comment:
+          type: string
+          readOnly: true
+          title: Комментарий сотрудника
+        processed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Обработал
+        processed_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        duration_days:
+          type: integer
+          readOnly: true
+        can_download_docx:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - application_type
+      - application_type_display
+      - can_download_docx
+      - created_at
+      - date_from
+      - duration_days
+      - full_name
+      - id
+      - processed_by
+      - processed_by_name
+      - staff_comment
+      - status
+      - status_display
+      - updated_at
+    LeaveApplicationRequest:
+      type: object
+      properties:
+        application_type:
+          allOf:
+          - $ref: '#/components/schemas/ApplicationTypeEnum'
+          title: Тип заявления
+        full_name:
+          type: string
+          minLength: 1
+          title: ФИО водителя
+          maxLength: 255
+        position:
+          type: string
+          title: Должность
+          description: 'В родительном падеже для шапки: от … (например: водителя-экспедитора)'
+          maxLength: 128
+        phone:
+          type: string
+          title: Телефон
+          maxLength: 32
+        personnel_number:
+          type: string
+          title: Табельный номер
+          description: Не используется в форме, поле сохранено для совместимости
+          maxLength: 64
+        convoy_name:
+          type: string
+          title: Автоколонна
+          description: Не используется в форме, поле сохранено для совместимости
+          maxLength: 128
+        date_from:
+          type: string
+          format: date
+          title: Дата с / дата увольнения
+        date_to:
+          type: string
+          format: date
+          nullable: true
+          title: Дата по
+        reason:
+          type: string
+          title: Основание / комментарий
+          description: Для отпуска за свой счет можно указать причину
+        template_payload:
+          title: Данные шаблона
+          description: Расширяемые поля под бланк заявления
+      required:
+      - application_type
+      - date_from
+      - full_name
+    LeaveApplicationStatusEnum:
+      enum:
+      - pending
+      - in_review
+      - approved
+      - rejected
+      type: string
+      description: |-
+        * `pending` - На рассмотрении
+        * `in_review` - В работе
+        * `approved` - Одобрено
+        * `rejected` - Отклонено
+    LoadOffer:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        supplier_name:
+          type: string
+          title: Поставщик
+          maxLength: 255
+        departure_city:
+          type: string
+        destination_city:
+          type: string
+        load_points:
+          title: Точки погрузки
+          description: 'Список точек: {"address", "lat"?, "lon"?} или строка адреса'
+        unload_points:
+          title: Точки выгрузки
+          description: 'Список точек: {"address", "lat"?, "lon"?} или строка адреса'
+        route_distance_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,1})?$
+          readOnly: true
+          nullable: true
+          title: Расстояние по дорогам, км
+          description: 'OSRM: путь по точкам погрузки → выгрузки'
+        rate_per_km:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+          title: Ставка, ₽/км
+          description: rate_amount / route_distance_km (OSRM)
+        load_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата и время погрузки
+        unload_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата и время выгрузки
+        route_label:
+          type: string
+          readOnly: true
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        vat_mode_display:
+          type: string
+          readOnly: true
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество паллет
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим перевозки
+        cargo_mode_display:
+          type: string
+          readOnly: true
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        trip_type:
+          allOf:
+          - $ref: '#/components/schemas/TripTypeEnum'
+          title: Тип рейса
+        trip_type_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/LoadOfferStatusEnum'
+          readOnly: true
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        is_removed_from_board:
+          type: boolean
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Убрано с доски
+        assigned_driver_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        assigned_driver_name:
+          type: string
+          nullable: true
+          readOnly: true
+        assigned_vehicle_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        assigned_vehicle_plate:
+          type: string
+          nullable: true
+          readOnly: true
+        created_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Создал
+        created_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        processed_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Обработал
+        processed_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        staff_comment:
+          type: string
+          readOnly: true
+          title: Комментарий логиста
+        notes_count:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - assigned_driver_id
+      - assigned_driver_name
+      - assigned_vehicle_id
+      - assigned_vehicle_plate
+      - cargo_mode
+      - cargo_mode_display
+      - created_at
+      - created_by
+      - created_by_name
+      - deleted_at
+      - departure_city
+      - destination_city
+      - id
+      - is_removed_from_board
+      - load_at
+      - load_points
+      - notes_count
+      - pallet_count
+      - processed_by
+      - processed_by_name
+      - rate_amount
+      - rate_per_km
+      - route_distance_km
+      - route_label
+      - staff_comment
+      - status
+      - status_display
+      - supplier_name
+      - tonnage
+      - trip_type
+      - trip_type_display
+      - unload_at
+      - unload_points
+      - updated_at
+      - vat_mode
+      - vat_mode_display
+    LoadOfferNote:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        load_offer:
+          type: integer
+          readOnly: true
+          title: Заявка
+        author:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Автор
+        author_name:
+          type: string
+          nullable: true
+          readOnly: true
+        body:
+          type: string
+          title: Заметка
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - author_name
+      - body
+      - created_at
+      - id
+      - load_offer
+      - updated_at
+    LoadOfferNoteRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          title: Заметка
+      required:
+      - body
+    LoadOfferRequest:
+      type: object
+      properties:
+        supplier_name:
+          type: string
+          minLength: 1
+          title: Поставщик
+          maxLength: 255
+        departure_city:
+          type: string
+        destination_city:
+          type: string
+        load_points:
+          title: Точки погрузки
+          description: 'Список точек: {"address", "lat"?, "lon"?} или строка адреса'
+        unload_points:
+          title: Точки выгрузки
+          description: 'Список точек: {"address", "lat"?, "lon"?} или строка адреса'
+        load_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата и время погрузки
+        unload_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата и время выгрузки
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество паллет
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим перевозки
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        trip_type:
+          allOf:
+          - $ref: '#/components/schemas/TripTypeEnum'
+          title: Тип рейса
+      required:
+      - cargo_mode
+      - departure_city
+      - destination_city
+      - load_at
+      - load_points
+      - pallet_count
+      - rate_amount
+      - supplier_name
+      - tonnage
+      - trip_type
+      - unload_at
+      - unload_points
+      - vat_mode
+    LoadOfferStatusEnum:
+      enum:
+      - pending
+      - rejected
+      - in_progress
+      - completed
+      type: string
+      description: |-
+        * `pending` - На рассмотрении
+        * `rejected` - Отказано
+        * `in_progress` - В работе
+        * `completed` - Выполнено
+    LoadOfferTemplate:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Название шаблона
+          maxLength: 255
+        supplier_name:
+          type: string
+          title: Поставщик
+          maxLength: 255
+        departure_city:
+          type: string
+        destination_city:
+          type: string
+        load_points:
+          title: Точки погрузки
+        unload_points:
+          title: Точки выгрузки
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        vat_mode_display:
+          type: string
+          readOnly: true
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество паллет
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим перевозки
+        cargo_mode_display:
+          type: string
+          readOnly: true
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        trip_type:
+          allOf:
+          - $ref: '#/components/schemas/TripTypeEnum'
+          title: Тип рейса
+        trip_type_display:
+          type: string
+          readOnly: true
+        load_time:
+          type: string
+          format: time
+          nullable: true
+          title: Время погрузки
+        unload_time:
+          type: string
+          format: time
+          nullable: true
+          title: Время выгрузки
+        unload_day_offset:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Выгрузка через N дней после погрузки
+        use_count:
+          type: integer
+          readOnly: true
+          title: Использований
+        route_label:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - cargo_mode_display
+      - created_at
+      - departure_city
+      - destination_city
+      - id
+      - pallet_count
+      - rate_amount
+      - route_label
+      - supplier_name
+      - title
+      - tonnage
+      - trip_type_display
+      - updated_at
+      - use_count
+      - vat_mode_display
+    LoadOfferTemplateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          title: Название шаблона
+          maxLength: 255
+        supplier_name:
+          type: string
+          minLength: 1
+          title: Поставщик
+          maxLength: 255
+        departure_city:
+          type: string
+        destination_city:
+          type: string
+        load_points:
+          title: Точки погрузки
+        unload_points:
+          title: Точки выгрузки
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество паллет
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим перевозки
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        trip_type:
+          allOf:
+          - $ref: '#/components/schemas/TripTypeEnum'
+          title: Тип рейса
+        load_time:
+          type: string
+          format: time
+          nullable: true
+          title: Время погрузки
+        unload_time:
+          type: string
+          format: time
+          nullable: true
+          title: Время выгрузки
+        unload_day_offset:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Выгрузка через N дней после погрузки
+      required:
+      - departure_city
+      - destination_city
+      - pallet_count
+      - rate_amount
+      - supplier_name
+      - title
+      - tonnage
+    Meeting:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        description:
+          type: string
+          title: Описание
+        scheduled_at:
+          type: string
+          format: date-time
+          title: Дата и время события
+        organizer_id:
+          type: integer
+          readOnly: true
+        organizer_name:
+          type: string
+          readOnly: true
+        participants:
+          type: array
+          items:
+            $ref: '#/components/schemas/MeetingParticipant'
+          readOnly: true
+        is_organizer:
+          type: boolean
+          readOnly: true
+        my_response:
+          type: string
+          nullable: true
+          readOnly: true
+        my_response_display:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - is_organizer
+      - my_response
+      - my_response_display
+      - organizer_id
+      - organizer_name
+      - participants
+      - scheduled_at
+      - title
+      - updated_at
+    MeetingParticipant:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        user_id:
+          type: integer
+          readOnly: true
+        user_name:
+          type: string
+          readOnly: true
+        user_role_display:
+          type: string
+          readOnly: true
+        response:
+          allOf:
+          - $ref: '#/components/schemas/ResponseEnum'
+          readOnly: true
+          title: Ответ
+        response_display:
+          type: string
+          readOnly: true
+        responded_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Ответ дан
+        is_self:
+          type: boolean
+          readOnly: true
+      required:
+      - id
+      - is_self
+      - responded_at
+      - response
+      - response_display
+      - user_id
+      - user_name
+      - user_role_display
+    MeetingRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 255
+        description:
+          type: string
+          title: Описание
+        scheduled_at:
+          type: string
+          format: date-time
+          title: Дата и время события
+        participant_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          writeOnly: true
+      required:
+      - scheduled_at
+      - title
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+          title: Заголовок
+        message:
+          type: string
+          readOnly: true
+          title: Сообщение
+        application_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        transport_unit_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        transport_visibility:
+          type: string
+          readOnly: true
+          nullable: true
+        load_offer_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        meeting_id:
+          type: integer
+          readOnly: true
+          nullable: true
+        is_read:
+          type: boolean
+          readOnly: true
+          title: Прочитано
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - application_id
+      - created_at
+      - id
+      - is_read
+      - load_offer_id
+      - meeting_id
+      - message
+      - title
+      - transport_unit_id
+      - transport_visibility
+    PaginatedClientOrderStaffList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientOrderStaff'
+    PaginatedClientOwnOrderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClientOwnOrder'
+    PaginatedDriverCardListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/DriverCardList'
+    PaginatedFAQItemList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FAQItem'
+    PaginatedFleetVehicleListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FleetVehicleList'
+    PaginatedLeaveApplicationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LeaveApplication'
+    PaginatedLoadOfferList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoadOffer'
+    PaginatedLoadOfferTemplateList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoadOfferTemplate'
+    PaginatedNotificationList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+    PaginatedPersonalReminderList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PersonalReminder'
+    PaginatedPossibleClaimList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PossibleClaim'
+    PaginatedProfitVehicleRowList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProfitVehicleRow'
+    PaginatedPublicTransportUnitList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicTransportUnit'
+    PaginatedTransportUnitList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/TransportUnit'
+    PatchedClientOrderStaffRequest:
+      type: object
+      properties:
+        inn:
+          type: string
+          title: ИНН
+          maxLength: 12
+        client_name:
+          type: string
+          title: Клиент
+          maxLength: 255
+        waybill_number:
+          type: string
+          title: Номер накладной
+          maxLength: 128
+        comment:
+          type: string
+          title: Комментарий клиента
+        load_at:
+          type: string
+          format: date-time
+          title: Погрузка
+        unload_at:
+          type: string
+          format: date-time
+          title: Выгрузка
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка, ₽
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Паллеты
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        is_ftl:
+          type: boolean
+          title: FTL (полная загрузка)
+        assigned_vehicle:
+          type: integer
+          nullable: true
+        shoulders_write:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          writeOnly: true
+    PatchedDispatchRouteRequest:
+      type: object
+      description: |-
+        Сериализатор отслеживаемого маршрута ТС для табло диспетчерской.
+
+        Вместе с координатами отдаёт чекпоинты и статус прохождения.
+      properties:
+        title:
+          type: string
+          title: Название рейса / комментарий
+          maxLength: 255
+        assigned_vehicle:
+          type: integer
+        checkpoints_input:
+          type: array
+          items:
+            $ref: '#/components/schemas/DispatchCheckpointInputRequest'
+          writeOnly: true
+    PatchedDowntimeVehiclePatchRequest:
+      type: object
+      properties:
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        is_active:
+          type: boolean
+          title: В парке
+        plate_number:
+          type: string
+          minLength: 1
+          title: Госномер
+          maxLength: 64
+    PatchedDriverCardWriteRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          title: ФИО
+          maxLength: 255
+        birth_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата рождения
+        birth_place:
+          type: string
+          title: Место рождения
+          maxLength: 512
+        registration_address:
+          type: string
+          title: Адрес регистрации
+          maxLength: 512
+        passport_series:
+          type: string
+          title: 'Паспорт: серия'
+          maxLength: 16
+        passport_number:
+          type: string
+          title: 'Паспорт: номер'
+          maxLength: 32
+        passport_issued_by:
+          type: string
+          title: 'Паспорт: кем выдан'
+          maxLength: 512
+        passport_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: 'Паспорт: дата выдачи'
+        passport_department_code:
+          type: string
+          title: Код подразделения
+          maxLength: 32
+        license_number:
+          type: string
+          title: Водительское удостоверение
+          maxLength: 64
+        license_issued_at:
+          type: string
+          format: date
+          nullable: true
+          title: Дата выдачи ВУ
+        forland_vehicle:
+          type: string
+          title: Закреплённая ТС
+          description: Госномер закреплённого ТС, например М320ЕЕ147
+          maxLength: 64
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: Активен
+    PatchedFAQItemRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 1
+          title: Вопрос
+          maxLength: 500
+        answer:
+          type: string
+          minLength: 1
+          title: Ответ
+        category:
+          type: string
+          title: Категория
+          maxLength: 128
+        order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        is_published:
+          type: boolean
+          title: Опубликовано
+    PatchedFleetVehicleWriteRequest:
+      type: object
+      properties:
+        plate_number:
+          type: string
+          minLength: 1
+          title: Госномер
+          maxLength: 64
+        unit_type:
+          allOf:
+          - $ref: '#/components/schemas/UnitTypeEnum'
+          title: Тип
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 128
+        category:
+          title: Категория
+          oneOf:
+          - $ref: '#/components/schemas/CategoryDccEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        vin:
+          type: string
+          maxLength: 64
+        year:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          title: Год выпуска
+        color:
+          type: string
+          title: Цвет
+          maxLength: 64
+        axenta_id:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+          nullable: true
+          title: Уникальный ID Axenta
+        sts_number:
+          type: string
+          title: СТС
+          maxLength: 64
+        pts_number:
+          type: string
+          title: ПТС / ЭПТС
+          maxLength: 64
+        ownership:
+          type: string
+          title: Собственник / лизинг
+          maxLength: 255
+        notes:
+          type: string
+          title: Комментарий
+        is_active:
+          type: boolean
+          title: В парке
+    PatchedLoadOfferNoteRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          title: Заметка
+    PatchedLoadOfferRequest:
+      type: object
+      properties:
+        supplier_name:
+          type: string
+          minLength: 1
+          title: Поставщик
+          maxLength: 255
+        departure_city:
+          type: string
+        destination_city:
+          type: string
+        load_points:
+          title: Точки погрузки
+          description: 'Список точек: {"address", "lat"?, "lon"?} или строка адреса'
+        unload_points:
+          title: Точки выгрузки
+          description: 'Список точек: {"address", "lat"?, "lon"?} или строка адреса'
+        load_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата и время погрузки
+        unload_at:
+          type: string
+          format: date-time
+          nullable: true
+          title: Дата и время выгрузки
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество паллет
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим перевозки
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        trip_type:
+          allOf:
+          - $ref: '#/components/schemas/TripTypeEnum'
+          title: Тип рейса
+    PatchedLoadOfferTemplateRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          title: Название шаблона
+          maxLength: 255
+        supplier_name:
+          type: string
+          minLength: 1
+          title: Поставщик
+          maxLength: 255
+        departure_city:
+          type: string
+        destination_city:
+          type: string
+        load_points:
+          title: Точки погрузки
+        unload_points:
+          title: Точки выгрузки
+        rate_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          title: Ставка
+        vat_mode:
+          allOf:
+          - $ref: '#/components/schemas/VatModeEnum'
+          title: НДС
+        pallet_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Количество паллет
+        cargo_mode:
+          allOf:
+          - $ref: '#/components/schemas/CargoModeEnum'
+          title: Режим перевозки
+        tonnage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          title: Тоннаж, т
+        trip_type:
+          allOf:
+          - $ref: '#/components/schemas/TripTypeEnum'
+          title: Тип рейса
+        load_time:
+          type: string
+          format: time
+          nullable: true
+          title: Время погрузки
+        unload_time:
+          type: string
+          format: time
+          nullable: true
+          title: Время выгрузки
+        unload_day_offset:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Выгрузка через N дней после погрузки
+    PatchedMeetingRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 255
+        description:
+          type: string
+          title: Описание
+        scheduled_at:
+          type: string
+          format: date-time
+          title: Дата и время события
+        participant_ids:
+          type: array
+          items:
+            type: integer
+            minimum: 1
+          writeOnly: true
+    PatchedPersonalReminderRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          title: Текст
+        remind_at:
+          type: string
+          format: date-time
+          title: Напомнить в
+    PatchedPossibleClaimRequest:
+      type: object
+      properties:
+        delivery_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата доставки
+        point:
+          type: string
+          title: Точка
+          maxLength: 255
+        address:
+          type: string
+          title: Адрес
+          maxLength: 512
+        client_name:
+          type: string
+          title: Клиент
+          maxLength: 255
+        waybill_number:
+          type: string
+          title: Номер накладной
+          maxLength: 128
+        problem:
+          type: string
+          title: Проблема
+    PatchedTransportUnitRequest:
+      type: object
+      properties:
+        vehicle_id:
+          type: integer
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEe8Enum'
+          title: Статус
+        issue_summary:
+          type: string
+          minLength: 1
+          title: Краткое описание неисправности
+          maxLength: 500
+        details:
+          type: string
+          title: Подробности
+          description: Для механиков — произвольная внутренняя информация
+        location_id:
+          type: integer
+          nullable: true
+        estimated_ready_date:
+          type: string
+          format: date
+          nullable: true
+          title: Ориентировочная готовность
+        is_active:
+          type: boolean
+          title: Актуально
+          description: Скрыть из сводки, не удаляя запись
+    PersonalReminder:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        body:
+          type: string
+          title: Текст
+        remind_at:
+          type: string
+          format: date-time
+          title: Напомнить в
+        notified_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Оповещение отправлено
+        is_notified:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - body
+      - created_at
+      - id
+      - is_notified
+      - notified_at
+      - remind_at
+      - updated_at
+    PersonalReminderRequest:
+      type: object
+      properties:
+        body:
+          type: string
+          minLength: 1
+          title: Текст
+        remind_at:
+          type: string
+          format: date-time
+          title: Напомнить в
+      required:
+      - body
+      - remind_at
+    PossibleClaim:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        delivery_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата доставки
+        point:
+          type: string
+          title: Точка
+          maxLength: 255
+        address:
+          type: string
+          title: Адрес
+          maxLength: 512
+        client_name:
+          type: string
+          title: Клиент
+          maxLength: 255
+        waybill_number:
+          type: string
+          title: Номер накладной
+          maxLength: 128
+        problem:
+          type: string
+          title: Проблема
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - updated_at
+    PossibleClaimRequest:
+      type: object
+      properties:
+        delivery_date:
+          type: string
+          format: date
+          nullable: true
+          title: Дата доставки
+        point:
+          type: string
+          title: Точка
+          maxLength: 255
+        address:
+          type: string
+          title: Адрес
+          maxLength: 512
+        client_name:
+          type: string
+          title: Клиент
+          maxLength: 255
+        waybill_number:
+          type: string
+          title: Номер накладной
+          maxLength: 128
+        problem:
+          type: string
+          title: Проблема
+    ProfitMonthReport:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        year:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Год
+        month:
+          type: integer
+          maximum: 32767
+          minimum: 0
+          title: Месяц
+        period:
+          type: string
+          readOnly: true
+        source_filename:
+          type: string
+          title: Исходный файл
+          maxLength: 255
+        imported_at:
+          type: string
+          format: date-time
+          readOnly: true
+          title: Импортирован
+        rows_count:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - imported_at
+      - month
+      - period
+      - rows_count
+      - year
+    ProfitVehicleRow:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        period:
+          type: string
+          readOnly: true
+        year:
+          type: integer
+          readOnly: true
+        month:
+          type: integer
+          readOnly: true
+        vehicle_class:
+          allOf:
+          - $ref: '#/components/schemas/VehicleClassEnum'
+          title: Класс ТС
+          minimum: 0
+          maximum: 32767
+        plate_raw:
+          type: string
+          title: Госномер (как в файле)
+          maxLength: 64
+        plate_normalized:
+          type: string
+          title: Госномер (норм.)
+          maxLength: 64
+        brand_model:
+          type: string
+          title: Марка / модель
+          maxLength: 255
+        fleet_vehicle:
+          type: integer
+          nullable: true
+          title: Карточка ТС
+        route_direction:
+          type: string
+          title: Направление
+          maxLength: 512
+        mileage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Пробег
+        income:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Сумма доходов
+        income_no_vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Сумма доходов без НДС
+        direct_expense:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Прямые расходы
+        direct_expense_no_vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Прямые расходы без НДС
+        other_expense:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Прочие расходы
+        other_expense_no_vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Прочие расходы без НДС
+        profit:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Прибыль
+        profit_no_vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Прибыль без НДС
+        leasing_no_vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Лизинг без НДС
+        major_repair_no_vat:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,12}(?:\.\d{0,2})?$
+          nullable: true
+          title: Крупный ремонт без НДС
+        downtime_repair_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Дней из-за ремонта
+        downtime_no_load_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Дней без загрузок
+        downtime_driver_days:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,6}(?:\.\d{0,2})?$
+          nullable: true
+          title: Дней выходной водителя
+        comment:
+          type: string
+          title: Комментарий из Excel
+        staff_note:
+          type: string
+          title: Заметка аналитика
+          description: Ручная заметка к машине за период (не затирается при импорте
+            Excel).
+      required:
+      - id
+      - month
+      - period
+      - plate_normalized
+      - plate_raw
+      - vehicle_class
+      - year
+    PublicTransportUnit:
+      type: object
+      description: Общая сводка — без внутренних подробностей механиков.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        unit_type:
+          allOf:
+          - $ref: '#/components/schemas/UnitTypeEnum'
+          readOnly: true
+          title: Тип
+        unit_type_display:
+          type: string
+          readOnly: true
+        plate_number:
+          type: string
+          readOnly: true
+          title: Госномер / номер
+        brand_model:
+          type: string
+          readOnly: true
+          title: Марка / модель
+        vehicle_id:
+          type: integer
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEe8Enum'
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          readOnly: true
+          title: Видимость
+        visibility_display:
+          type: string
+          readOnly: true
+        issue_summary:
+          type: string
+          title: Краткое описание неисправности
+          maxLength: 500
+        location_id:
+          type: integer
+          nullable: true
+        location_name:
+          type: string
+          readOnly: true
+          nullable: true
+        estimated_ready_date:
+          type: string
+          format: date
+          nullable: true
+          title: Ориентировочная готовность
+        is_active:
+          type: boolean
+          title: Актуально
+          description: Скрыть из сводки, не удаляя запись
+        updated_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Обновил
+        updated_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - brand_model
+      - created_at
+      - id
+      - issue_summary
+      - location_name
+      - plate_number
+      - status_display
+      - unit_type
+      - unit_type_display
+      - updated_at
+      - updated_by
+      - updated_by_name
+      - visibility
+      - visibility_display
+    Register:
+      type: object
+      properties:
+        username:
+          type: string
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Адрес электронной почты
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          title: Роль
+        phone:
+          type: string
+          title: Мобильный телефон
+          maxLength: 32
+        phone_extension:
+          type: string
+          title: Добавочный
+          maxLength: 16
+        position:
+          type: string
+          title: Должность
+          maxLength: 128
+      required:
+      - username
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          title: Имя пользователя
+          description: Обязательное поле. Не более 150 символов. Только буквы, цифры
+            и символы @/./+/-/_.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Адрес электронной почты
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        password:
+          type: string
+          writeOnly: true
+          minLength: 8
+        password_confirm:
+          type: string
+          writeOnly: true
+          minLength: 1
+        first_name:
+          type: string
+          title: Имя
+          maxLength: 150
+        last_name:
+          type: string
+          title: Фамилия
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleEnum'
+          title: Роль
+        phone:
+          type: string
+          title: Мобильный телефон
+          maxLength: 32
+        phone_extension:
+          type: string
+          title: Добавочный
+          maxLength: 16
+        position:
+          type: string
+          title: Должность
+          maxLength: 128
+        invite_code:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - invite_code
+      - password
+      - password_confirm
+      - username
+    ResponseEnum:
+      enum:
+      - pending
+      - accepted
+      - declined
+      type: string
+      description: |-
+        * `pending` - Ожидает ответа
+        * `accepted` - Приду
+        * `declined` - Не приду
+    RoleEnum:
+      enum:
+      - city_logist
+      - regional_logist
+      - mechanic
+      - chief_mechanic
+      - manager
+      - convoy_chief
+      type: string
+      description: |-
+        * `city_logist` - Городской логист
+        * `regional_logist` - Региональный логист
+        * `mechanic` - Механик
+        * `chief_mechanic` - Главный механик
+        * `manager` - Менеджер
+        * `convoy_chief` - Начальник автоколонны
+    StatusEe8Enum:
+      enum:
+      - on_trip
+      - awaiting_repair
+      - in_repair
+      - waiting_parts
+      - diagnostics
+      - ready
+      - other
+      type: string
+      description: |-
+        * `on_trip` - В рейсе
+        * `awaiting_repair` - Ожидание ремонта
+        * `in_repair` - В ремонте
+        * `waiting_parts` - Ожидание запчастей
+        * `diagnostics` - Диагностика
+        * `ready` - Готов к работе
+        * `other` - Прочее
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+      required:
+      - access
+      - refresh
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    TransportLocation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          title: Код
+          pattern: ^[-a-zA-Z0-9_]+$
+        name:
+          type: string
+          readOnly: true
+          title: Название
+        sort_order:
+          type: integer
+          readOnly: true
+          title: Порядок
+        is_active:
+          type: boolean
+          readOnly: true
+          title: Активно
+      required:
+      - id
+      - is_active
+      - name
+      - slug
+      - sort_order
+    TransportUnit:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        unit_type:
+          allOf:
+          - $ref: '#/components/schemas/UnitTypeEnum'
+          readOnly: true
+          title: Тип
+        unit_type_display:
+          type: string
+          readOnly: true
+        plate_number:
+          type: string
+          readOnly: true
+          title: Госномер / номер
+        brand_model:
+          type: string
+          readOnly: true
+          title: Марка / модель
+        vehicle_id:
+          type: integer
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEe8Enum'
+          title: Статус
+        status_display:
+          type: string
+          readOnly: true
+        visibility:
+          allOf:
+          - $ref: '#/components/schemas/VisibilityEnum'
+          readOnly: true
+          default: public
+          title: Видимость
+        visibility_display:
+          type: string
+          readOnly: true
+        issue_summary:
+          type: string
+          title: Краткое описание неисправности
+          maxLength: 500
+        details:
+          type: string
+          title: Подробности
+          description: Для механиков — произвольная внутренняя информация
+        location_id:
+          type: integer
+          nullable: true
+        location_name:
+          type: string
+          readOnly: true
+          nullable: true
+        estimated_ready_date:
+          type: string
+          format: date
+          nullable: true
+          title: Ориентировочная готовность
+        is_active:
+          type: boolean
+          title: Актуально
+          description: Скрыть из сводки, не удаляя запись
+        updated_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Обновил
+        updated_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        deleted_at:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+          title: Удалено из сводки
+        deleted_by:
+          type: integer
+          readOnly: true
+          nullable: true
+          title: Удалил
+        deleted_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        purge_after:
+          type: string
+          format: date-time
+          readOnly: true
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - brand_model
+      - created_at
+      - deleted_at
+      - deleted_by
+      - deleted_by_name
+      - id
+      - issue_summary
+      - location_name
+      - plate_number
+      - purge_after
+      - status_display
+      - unit_type
+      - unit_type_display
+      - updated_at
+      - updated_by
+      - updated_by_name
+      - visibility
+      - visibility_display
+    TransportUnitRequest:
+      type: object
+      properties:
+        vehicle_id:
+          type: integer
+          nullable: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/StatusEe8Enum'
+          title: Статус
+        issue_summary:
+          type: string
+          minLength: 1
+          title: Краткое описание неисправности
+          maxLength: 500
+        details:
+          type: string
+          title: Подробности
+          description: Для механиков — произвольная внутренняя информация
+        location_id:
+          type: integer
+          nullable: true
+        estimated_ready_date:
+          type: string
+          format: date
+          nullable: true
+          title: Ориентировочная готовность
+        is_active:
+          type: boolean
+          title: Актуально
+          description: Скрыть из сводки, не удаляя запись
+      required:
+      - issue_summary
+    TripTypeEnum:
+      enum:
+      - city
+      - regional
+      type: string
+      description: |-
+        * `city` - Городской рейс
+        * `regional` - Межгородской рейс
+    UnitTypeEnum:
+      enum:
+      - vehicle
+      - trailer
+      type: string
+      description: |-
+        * `vehicle` - А/М
+        * `trailer` - Прицеп
+    VatModeEnum:
+      enum:
+      - with_vat
+      - without_vat
+      type: string
+      description: |-
+        * `with_vat` - С НДС
+        * `without_vat` - Без НДС
+    VehicleClassEnum:
+      enum:
+      - 2
+      - 5
+      - 10
+      - 20
+      type: integer
+      description: |-
+        * `2` - 2 т
+        * `5` - 5 т
+        * `10` - 10 т
+        * `20` - 20 т
+    VehicleDocument:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        doc_type:
+          allOf:
+          - $ref: '#/components/schemas/DocType00aEnum'
+          title: Тип документа
+        doc_type_display:
+          type: string
+          readOnly: true
+        file:
+          type: string
+          format: uri
+          title: Файл
+        file_url:
+          type: string
+          nullable: true
+          readOnly: true
+        filename:
+          type: string
+          readOnly: true
+        uploaded_by:
+          type: integer
+          readOnly: true
+          nullable: true
+        uploaded_by_name:
+          type: string
+          nullable: true
+          readOnly: true
+        uploaded_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - doc_type_display
+      - file
+      - file_url
+      - filename
+      - id
+      - title
+      - uploaded_at
+      - uploaded_by
+      - uploaded_by_name
+    VehicleDocumentUpload:
+      type: object
+      properties:
+        title:
+          type: string
+          title: Название
+          maxLength: 255
+        doc_type:
+          allOf:
+          - $ref: '#/components/schemas/DocType00aEnum'
+          title: Тип документа
+        file:
+          type: string
+          format: uri
+          title: Файл
+      required:
+      - file
+      - title
+    VehicleDocumentUploadRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          title: Название
+          maxLength: 255
+        doc_type:
+          allOf:
+          - $ref: '#/components/schemas/DocType00aEnum'
+          title: Тип документа
+        file:
+          type: string
+          format: binary
+          title: Файл
+      required:
+      - file
+      - title
+    VisibilityEnum:
+      enum:
+      - public
+      - mechanic
+      type: string
+      description: |-
+        * `public` - Общая сводка
+        * `mechanic` - Сводка механиков
+    WageRegulation:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        slug:
+          type: string
+          title: Код категории
+          maxLength: 64
+          pattern: ^[-a-zA-Z0-9_]+$
+        category:
+          allOf:
+          - $ref: '#/components/schemas/WageRegulationCategoryEnum'
+          title: Категория
+        category_display:
+          type: string
+          readOnly: true
+        title:
+          type: string
+          title: Название документа
+          maxLength: 255
+        summary:
+          type: string
+          title: Краткое описание
+          description: Показывается на сайте перед скачиванием
+        order:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          title: Порядок
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - category_display
+      - id
+      - slug
+      - title
+      - updated_at
+    WageRegulationCategoryEnum:
+      enum:
+      - bc
+      - e
+      type: string
+      description: |-
+        * `bc` - Категория B/C
+        * `e` - Категория E
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

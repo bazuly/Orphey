@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import * as api from "./api";
-import type { HttpMethod, RequestDraft, ResponseSnapshot, Room, SavedRequest } from "./types";
+import type { HttpMethod, RequestDraft, ResponseSnapshot, Room, RoomAuth, SavedRequest } from "./types";
 
 const METHODS: HttpMethod[] = ["get", "post", "put", "patch", "delete"];
 
@@ -45,6 +45,8 @@ type EditorTab = {
   loadReport: api.LoadReport | null;
   loadProgress: api.LoadProgress | null;
 };
+
+const NO_AUTH: RoomAuth = { scheme: "none" };
 
 const defaultDraft = (): RequestDraft => ({
   method: "get",
@@ -170,6 +172,7 @@ export default function App() {
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [query, setQuery] = useState("");
   const [roomBaseUrl, setRoomBaseUrl] = useState("");
+  const [authByRoom, setAuthByRoom] = useState<Record<string, RoomAuth>>({});
 
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
@@ -188,13 +191,14 @@ export default function App() {
   const [loadTotal, setLoadTotal] = useState(100);
   const [booting, setBooting] = useState(true);
   const [bootError, setBootError] = useState<string | null>(null);
-  const [editorTab, setEditorTab] = useState<"params" | "body" | "headers">("params");
+  const [editorTab, setEditorTab] = useState<"params" | "body" | "headers" | "auth">("params");
   const [responseTab, setResponseTab] = useState<"body" | "headers" | "load">("body");
 
   const currentRoom = useMemo(
     () => rooms.find((room) => room.id === currentRoomId),
     [rooms, currentRoomId],
   );
+  const roomAuth = authByRoom[currentRoomId] ?? NO_AUTH;
   const roomTabs = tabs.filter((tab) => tab.roomId === currentRoomId);
   const active = roomTabs.find((tab) => tab.key === activeKey) ?? null;
 
@@ -327,6 +331,11 @@ export default function App() {
       setRooms(next);
       setTabs((prev) => prev.filter((tab) => tab.roomId !== roomId));
       setOpenRooms((prev) => prev.filter((id) => id !== roomId));
+      setAuthByRoom((prev) => {
+        const next = { ...prev };
+        delete next[roomId];
+        return next;
+      });
       if (currentRoomId === roomId) {
         const first = next[0];
         if (first) await selectRoom(first);
@@ -514,6 +523,7 @@ export default function App() {
         total,
         profile,
         draft: active.draft,
+        auth: authByRoom[currentRoomId] ?? NO_AUTH,
       });
       live = false;
       setTabs((prev) =>
@@ -555,6 +565,7 @@ export default function App() {
         name: active.name,
         baseUrl: base,
         draft: active.draft,
+        auth: authByRoom[currentRoomId] ?? NO_AUTH,
       });
       setResponseTab("body");
       setTabs((prev) =>
@@ -973,6 +984,13 @@ export default function App() {
                 >
                   Headers{draft.headers.length ? ` ${draft.headers.length}` : ""}
                 </button>
+                <button
+                  type="button"
+                  className={editorTab === "auth" ? "active" : ""}
+                  onClick={() => setEditorTab("auth")}
+                >
+                  Auth
+                </button>
               </div>
 
               <div className="editor">
@@ -1018,6 +1036,45 @@ export default function App() {
                       ))}
                     </datalist>
                   </>
+                )}
+                {active && editorTab === "auth" && (
+                  <div className="auth-pane">
+                    <p className="pane-hint">Auth for this collection. Kept until the app closes.</p>
+                    <label>
+                      <span>Type</span>
+                      <select
+                        value={roomAuth.scheme}
+                        onChange={(e) => {
+                          const scheme = e.target.value;
+                          setAuthByRoom((prev) => ({
+                            ...prev,
+                            [currentRoomId]:
+                              scheme === "bearer" ? { scheme: "bearer", token: "" } : NO_AUTH,
+                          }));
+                        }}
+                      >
+                        <option value="none">No Auth</option>
+                        <option value="bearer">Bearer Token</option>
+                      </select>
+                    </label>
+                    {roomAuth.scheme === "bearer" && (
+                      <label>
+                        <span>Token</span>
+                        <input
+                          type="password"
+                          placeholder="access token"
+                          value={roomAuth.token}
+                          autoComplete="off"
+                          onChange={(e) =>
+                            setAuthByRoom((prev) => ({
+                              ...prev,
+                              [currentRoomId]: { scheme: "bearer", token: e.target.value },
+                            }))
+                          }
+                        />
+                      </label>
+                    )}
+                  </div>
                 )}
               </div>
             </div>
