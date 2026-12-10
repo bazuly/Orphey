@@ -56,6 +56,21 @@ type EditorTab = {
 
 const NO_AUTH: RequestAuth = { scheme: "none" };
 
+function authForScheme(current: RequestAuth, scheme: string): RequestAuth {
+  if (scheme === "bearer") {
+    return {
+      scheme: "bearer",
+      token: current.scheme === "bearer" ? current.token : "",
+    };
+  }
+  if (scheme === "basic") {
+    return current.scheme === "basic"
+      ? current
+      : { scheme: "basic", username: "", password: "" };
+  }
+  return NO_AUTH;
+}
+
 const defaultDraft = (): RequestDraft => ({
   method: "get",
   url: "",
@@ -1050,18 +1065,13 @@ export default function App() {
                         const scheme = e.target.value;
                         updateActive((tab) => ({
                           ...tab,
-                          auth:
-                            scheme === "bearer"
-                              ? {
-                                  scheme: "bearer",
-                                  token: tab.auth.scheme === "bearer" ? tab.auth.token : "",
-                                }
-                              : NO_AUTH,
+                          auth: authForScheme(tab.auth, scheme),
                         }));
                       }}
                     >
                       <option value="none">No Auth</option>
                       <option value="bearer">Bearer Token</option>
+                      <option value="basic">Basic Auth</option>
                     </select>
                     {active.auth.scheme === "none" && <p className="auth-mode">No Auth</p>}
                     {active.auth.scheme === "bearer" && (
@@ -1078,6 +1088,41 @@ export default function App() {
                           }}
                         />
                       </label>
+                    )}
+                    {active.auth.scheme === "basic" && (
+                      <>
+                        <label>
+                          <span>Username</span>
+                          <input
+                            value={active.auth.username}
+                            autoComplete="off"
+                            onChange={(e) => {
+                              const username = e.target.value;
+                              updateActive((tab) =>
+                                tab.auth.scheme === "basic"
+                                  ? { ...tab, auth: { ...tab.auth, username } }
+                                  : tab,
+                              );
+                            }}
+                          />
+                        </label>
+                        <label>
+                          <span>Password</span>
+                          <input
+                            type="password"
+                            value={active.auth.password}
+                            autoComplete="off"
+                            onChange={(e) => {
+                              const password = e.target.value;
+                              updateActive((tab) =>
+                                tab.auth.scheme === "basic"
+                                  ? { ...tab, auth: { ...tab.auth, password } }
+                                  : tab,
+                              );
+                            }}
+                          />
+                        </label>
+                      </>
                     )}
                   </div>
                 )}

@@ -50,6 +50,7 @@ pub enum LoadProfile {
 pub enum AuthKind {
     None,
     Bearer,
+    Basic,
 }
 
 #[derive(Debug, Clone, Serialize)]

@@ -1,3 +1,4 @@
+use base64::{engine::general_purpose::STANDARD, Engine};
 use orphey::models::load::AuthKind;
 use orphey::models::request::RequestDraft;
 use serde::Deserialize;
@@ -7,6 +8,7 @@ use serde::Deserialize;
 pub enum RequestAuth {
     None,
     Bearer { token: String },
+    Basic { username: String, password: String },
 }
 
 impl RequestAuth {
@@ -14,14 +16,32 @@ impl RequestAuth {
         match self {
             RequestAuth::None => AuthKind::None,
             RequestAuth::Bearer { .. } => AuthKind::Bearer,
+            RequestAuth::Basic { .. } => AuthKind::Basic,
         }
     }
 }
 
 pub fn apply_auth(mut draft: RequestDraft, auth: &RequestAuth) -> RequestDraft {
-    let RequestAuth::Bearer { token } = auth else {
+    let value = match auth {
+        RequestAuth::None => return draft,
+        RequestAuth::Bearer { token } => bearer_value(token),
+        RequestAuth::Basic { username, password } => basic_value(username, password),
+    };
+    let Some(value) = value else {
         return draft;
     };
+    if draft
+        .headers
+        .iter()
+        .any(|(name, _)| name.eq_ignore_ascii_case("authorization"))
+    {
+        return draft;
+    }
+    draft.headers.push(("Authorization".into(), value));
+    draft
+}
+
+fn bearer_value(token: &str) -> Option<String> {
     let token = token.trim();
     let token = token
         .strip_prefix("Bearer ")
@@ -29,17 +49,19 @@ pub fn apply_auth(mut draft: RequestDraft, auth: &RequestAuth) -> RequestDraft {
         .unwrap_or(token)
         .trim();
     if token.is_empty() {
-        return draft;
+        None
+    } else {
+        Some(format!("Bearer {}", token))
     }
-    let has_auth = draft
-        .headers
-        .iter()
-        .any(|(name, _)| name.eq_ignore_ascii_case("authorization"));
-    if has_auth {
-        return draft;
+}
+
+fn basic_value(username: &str, password: &str) -> Option<String> {
+    let username = username.trim();
+    let password = password.trim();
+
+    if username.is_empty() || password.is_empty() {
+        return None;
     }
-    draft
-        .headers
-        .push(("Authorization".into(), format!("Bearer {token}")));
-    draft
+    let raw = format!("{}:{}", username, password);
+    Some(format!("Basic {}", STANDARD.encode(raw.as_bytes())))
 }

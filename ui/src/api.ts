@@ -61,7 +61,7 @@ export type LoadReport = {
   p99_ms: number;
   statuses: [number, number][];
   errors: string[];
-  auth: "none" | "bearer";
+  auth: "none" | "bearer" | "basic";
 };
 
 export async function stopLoad(): Promise<void> {
