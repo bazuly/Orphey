@@ -2,7 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import * as api from "./api";
-import type { HttpMethod, RequestDraft, ResponseSnapshot, Room, RoomAuth, SavedRequest } from "./types";
+import type {
+  HttpMethod,
+  RequestAuth,
+  RequestDraft,
+  ResponseSnapshot,
+  Room,
+  SavedRequest,
+} from "./types";
 
 const METHODS: HttpMethod[] = ["get", "post", "put", "patch", "delete"];
 
@@ -41,12 +48,13 @@ type EditorTab = {
   roomId: string;
   name: string;
   draft: RequestDraft;
+  auth: RequestAuth;
   response: ResponseSnapshot | null;
   loadReport: api.LoadReport | null;
   loadProgress: api.LoadProgress | null;
 };
 
-const NO_AUTH: RoomAuth = { scheme: "none" };
+const NO_AUTH: RequestAuth = { scheme: "none" };
 
 const defaultDraft = (): RequestDraft => ({
   method: "get",
@@ -172,7 +180,6 @@ export default function App() {
   const [creatingRoom, setCreatingRoom] = useState(false);
   const [query, setQuery] = useState("");
   const [roomBaseUrl, setRoomBaseUrl] = useState("");
-  const [authByRoom, setAuthByRoom] = useState<Record<string, RoomAuth>>({});
 
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
@@ -198,7 +205,6 @@ export default function App() {
     () => rooms.find((room) => room.id === currentRoomId),
     [rooms, currentRoomId],
   );
-  const roomAuth = authByRoom[currentRoomId] ?? NO_AUTH;
   const roomTabs = tabs.filter((tab) => tab.roomId === currentRoomId);
   const active = roomTabs.find((tab) => tab.key === activeKey) ?? null;
 
@@ -331,11 +337,6 @@ export default function App() {
       setRooms(next);
       setTabs((prev) => prev.filter((tab) => tab.roomId !== roomId));
       setOpenRooms((prev) => prev.filter((id) => id !== roomId));
-      setAuthByRoom((prev) => {
-        const next = { ...prev };
-        delete next[roomId];
-        return next;
-      });
       if (currentRoomId === roomId) {
         const first = next[0];
         if (first) await selectRoom(first);
@@ -381,6 +382,7 @@ export default function App() {
         roomId: saved.room_id,
         name: displayName(saved.name, saved.draft),
         draft: saved.draft,
+        auth: NO_AUTH,
         response: saved.response,
         loadReport: null,
         loadProgress: null,
@@ -400,6 +402,7 @@ export default function App() {
         roomId: currentRoomId,
         name: "",
         draft: defaultDraft(),
+        auth: NO_AUTH,
         response: null,
         loadReport: null,
         loadProgress: null,
@@ -453,6 +456,7 @@ export default function App() {
 
   const runLoad = async () => {
     if (!currentRoomId || !active || sending || loading) return;
+    const auth = active.auth;
     const max = Math.min(50, Math.max(1, concurrency));
     const start = Math.min(max, Math.max(1, rampStart));
     const seconds = Math.min(60, Math.max(1, rampSeconds));
@@ -523,7 +527,7 @@ export default function App() {
         total,
         profile,
         draft: active.draft,
-        auth: authByRoom[currentRoomId] ?? NO_AUTH,
+        auth,
       });
       live = false;
       setTabs((prev) =>
@@ -552,6 +556,7 @@ export default function App() {
     setStatus("");
     const base = roomBaseUrl.trim();
     const tabKey = active.key;
+    const auth = active.auth;
     try {
       if (!currentRoom || currentRoom.base_url !== base) {
         await api.setRoomBaseUrl(currentRoomId, base);
@@ -565,7 +570,7 @@ export default function App() {
         name: active.name,
         baseUrl: base,
         draft: active.draft,
-        auth: authByRoom[currentRoomId] ?? NO_AUTH,
+        auth,
       });
       setResponseTab("body");
       setTabs((prev) =>
@@ -1039,38 +1044,38 @@ export default function App() {
                 )}
                 {active && editorTab === "auth" && (
                   <div className="auth-pane">
-                    <p className="pane-hint">Auth for this collection. Kept until the app closes.</p>
-                    <label>
-                      <span>Type</span>
-                      <select
-                        value={roomAuth.scheme}
-                        onChange={(e) => {
-                          const scheme = e.target.value;
-                          setAuthByRoom((prev) => ({
-                            ...prev,
-                            [currentRoomId]:
-                              scheme === "bearer" ? { scheme: "bearer", token: "" } : NO_AUTH,
-                          }));
-                        }}
-                      >
-                        <option value="none">No Auth</option>
-                        <option value="bearer">Bearer Token</option>
-                      </select>
-                    </label>
-                    {roomAuth.scheme === "bearer" && (
+                    <select
+                      value={active.auth.scheme}
+                      onChange={(e) => {
+                        const scheme = e.target.value;
+                        updateActive((tab) => ({
+                          ...tab,
+                          auth:
+                            scheme === "bearer"
+                              ? {
+                                  scheme: "bearer",
+                                  token: tab.auth.scheme === "bearer" ? tab.auth.token : "",
+                                }
+                              : NO_AUTH,
+                        }));
+                      }}
+                    >
+                      <option value="none">No Auth</option>
+                      <option value="bearer">Bearer Token</option>
+                    </select>
+                    {active.auth.scheme === "none" && <p className="auth-mode">No Auth</p>}
+                    {active.auth.scheme === "bearer" && (
                       <label>
                         <span>Token</span>
                         <input
                           type="password"
                           placeholder="access token"
-                          value={roomAuth.token}
+                          value={active.auth.token}
                           autoComplete="off"
-                          onChange={(e) =>
-                            setAuthByRoom((prev) => ({
-                              ...prev,
-                              [currentRoomId]: { scheme: "bearer", token: e.target.value },
-                            }))
-                          }
+                          onChange={(e) => {
+                            const token = e.target.value;
+                            updateActive((tab) => ({ ...tab, auth: { scheme: "bearer", token } }));
+                          }}
                         />
                       </label>
                     )}
@@ -1131,6 +1136,7 @@ export default function App() {
                     </span>
                     <span>{loadReport.rps.toFixed(1)} req/s</span>
                     <span>{formatElapsed(loadReport.elapsed_ms)}</span>
+                    <span>{loadReport.auth}</span>
                   </div>
                 )}
               </div>

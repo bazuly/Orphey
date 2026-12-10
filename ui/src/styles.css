@@ -437,20 +437,36 @@ input, textarea, select {
 .auth-pane {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: flex-start;
+  gap: 14px;
   max-width: 420px;
+}
+
+.auth-pane select {
+  height: 30px;
+  padding: 0 8px;
+  color: var(--gold);
+  background: #1a1a1a;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.auth-mode {
+  margin: 0;
+  color: var(--text);
 }
 
 .auth-pane label {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: 100%;
   color: var(--muted);
   font-size: 12px;
 }
 
-.auth-pane input,
-.auth-pane select {
+.auth-pane input {
   height: 28px;
   padding: 0 8px;
   color: var(--text);
@@ -459,9 +475,8 @@ input, textarea, select {
   border-radius: 6px;
 }
 
-.auth-pane select { cursor: pointer; }
-.auth-pane input:focus,
-.auth-pane select:focus { border-color: #5a5a5a; }
+.auth-pane select:focus,
+.auth-pane input:focus { border-color: #5a5a5a; }
 
 .kv-table {
   border: 1px solid var(--line);

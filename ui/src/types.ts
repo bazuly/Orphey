@@ -21,7 +21,7 @@ export type Room = {
   ms: number;
 };
 
-export type RoomAuth = { scheme: "none" } | { scheme: "bearer"; token: string };
+export type RequestAuth = { scheme: "none" } | { scheme: "bearer"; token: string };
 
 export type SavedRequest = {
   id: string;

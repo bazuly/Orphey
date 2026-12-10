@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 
 use orphey::backend::Backend;
 use orphey::error::Error;
-use orphey::models::load::{LoadProfile, LoadProgress, LoadReport};
+use orphey::models::load::{AuthKind, LoadProfile, LoadProgress, LoadReport};
 use orphey::models::request::{RequestDraft, ResponseSnapshot, SavedRequest};
 use orphey::models::room::Room;
 use serde::{Deserialize, Serialize};
@@ -232,19 +232,24 @@ pub async fn run_load(
     let stop = Arc::clone(&load.stop);
     let running = Arc::clone(&load.running);
 
-    let report = tauri::async_runtime::spawn_blocking(move || {
+    let report = tauri::async_runtime::spawn_blocking(move || -> Result<LoadReport, Error> {
         let _release = Release {
             stop: Arc::clone(&stop),
             running,
         };
-        Backend::run_load(
+        let mut report = Backend::run_load(
             apply_auth(args.draft, &args.auth),
             &args.base_url,
             args.total_vu,
             args.profile,
             on_progress,
             stop,
-        )
+        )?;
+        report.auth = match &args.auth {
+            RequestAuth::None => AuthKind::None,
+            RequestAuth::Bearer { .. } => AuthKind::Bearer,
+        };
+        Ok(report)
     })
     .await
     .map_err(|err| err.to_string())?;

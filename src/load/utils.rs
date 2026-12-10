@@ -11,7 +11,7 @@ use tokio::time::Instant;
 
 use crate::{
     models::{
-        load::{LoadProfile, LoadProgress, LoadReport, Sample},
+        load::{AuthKind, LoadProfile, LoadProgress, LoadReport, Sample},
         request::RequestDraft,
     },
     repository::http::build_request,
@@ -102,6 +102,7 @@ pub fn summarize(samples: Vec<Sample>, elapsed_ms: u64, profile: LoadProfile) ->
         p99_ms: percentile(&latencies, 0.99),
         statuses: statuses.into_iter().collect(),
         errors,
+        auth: AuthKind::None,
     }
 }
 

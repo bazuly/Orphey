@@ -1,5 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
-import type { Bootstrap, RequestDraft, Room, RoomAuth, SavedRequest, ResponseSnapshot } from "./types";
+import type {
+  Bootstrap,
+  RequestAuth,
+  RequestDraft,
+  ResponseSnapshot,
+  Room,
+  SavedRequest,
+} from "./types";
 
 export async function bootstrap(): Promise<Bootstrap> {
   return invoke("bootstrap");
@@ -54,6 +61,7 @@ export type LoadReport = {
   p99_ms: number;
   statuses: [number, number][];
   errors: string[];
+  auth: "none" | "bearer";
 };
 
 export async function stopLoad(): Promise<void> {
@@ -65,7 +73,7 @@ export async function runLoad(payload: {
   total: number;
   profile: LoadProfile;
   draft: RequestDraft;
-  auth: RoomAuth;
+  auth: RequestAuth;
 }): Promise<LoadReport> {
   return invoke("run_load", {
     args: {
@@ -84,7 +92,7 @@ export async function sendRequest(payload: {
   name: string;
   baseUrl: string;
   draft: RequestDraft;
-  auth: RoomAuth;
+  auth: RequestAuth;
 }): Promise<SendResult> {
   return invoke("send_request", {
     args: {

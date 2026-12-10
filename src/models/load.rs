@@ -45,9 +45,17 @@ pub enum LoadProfile {
     },
 }
 
+#[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+pub enum AuthKind {
+    None,
+    Bearer,
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct LoadReport {
     pub profile: LoadProfile,
+    pub auth: AuthKind,
     pub total_vu: u64,
     pub counted_ok: u64,
     pub counted_failed: u64,
