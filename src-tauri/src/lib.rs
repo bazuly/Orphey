@@ -1,4 +1,4 @@
-mod commands;
+pub mod commands;
 
 use std::sync::{atomic::AtomicBool, Arc};
 
@@ -20,15 +20,15 @@ pub fn run() {
             running: Arc::new(AtomicBool::new(false)),
         })
         .invoke_handler(tauri::generate_handler![
-            commands::bootstrap,
-            commands::list_requests,
-            commands::create_room,
-            commands::delete_room,
-            commands::set_room_base_url,
-            commands::delete_request,
-            commands::send_request,
-            commands::run_load,
-            commands::stop_load,
+            commands::bootstrap::bootstrap,
+            commands::requests::list_requests,
+            commands::rooms::create_room,
+            commands::rooms::delete_room,
+            commands::rooms::set_room_base_url,
+            commands::requests::delete_request,
+            commands::requests::send_request,
+            commands::load::run_load,
+            commands::load::stop_load,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
