@@ -68,6 +68,11 @@ function authForScheme(current: RequestAuth, scheme: string): RequestAuth {
       ? current
       : { scheme: "basic", username: "", password: "" };
   }
+  if (scheme === "apikey") {
+    return current.scheme === "apikey"
+      ? current
+      : { scheme: "apikey", key: "", value: "", location: "header" };
+  }
   return NO_AUTH;
 }
 
@@ -1072,6 +1077,7 @@ export default function App() {
                       <option value="none">No Auth</option>
                       <option value="bearer">Bearer Token</option>
                       <option value="basic">Basic Auth</option>
+                      <option value="apikey">API Key</option>
                     </select>
                     {active.auth.scheme === "none" && <p className="auth-mode">No Auth</p>}
                     {active.auth.scheme === "bearer" && (
@@ -1121,6 +1127,59 @@ export default function App() {
                               );
                             }}
                           />
+                        </label>
+                      </>
+                    )}
+                    {active.auth.scheme === "apikey" && (
+                      <>
+                        <label>
+                          <span>Key</span>
+                          <input
+                            placeholder="X-API-Key"
+                            value={active.auth.key}
+                            autoComplete="off"
+                            onChange={(e) => {
+                              const key = e.target.value;
+                              updateActive((tab) =>
+                                tab.auth.scheme === "apikey"
+                                  ? { ...tab, auth: { ...tab.auth, key } }
+                                  : tab,
+                              );
+                            }}
+                          />
+                        </label>
+                        <label>
+                          <span>Value</span>
+                          <input
+                            type="password"
+                            value={active.auth.value}
+                            autoComplete="off"
+                            onChange={(e) => {
+                              const value = e.target.value;
+                              updateActive((tab) =>
+                                tab.auth.scheme === "apikey"
+                                  ? { ...tab, auth: { ...tab.auth, value } }
+                                  : tab,
+                              );
+                            }}
+                          />
+                        </label>
+                        <label>
+                          <span>Add to</span>
+                          <select
+                            value={active.auth.location}
+                            onChange={(e) => {
+                              const location = e.target.value === "query" ? "query" : "header";
+                              updateActive((tab) =>
+                                tab.auth.scheme === "apikey"
+                                  ? { ...tab, auth: { ...tab.auth, location } }
+                                  : tab,
+                              );
+                            }}
+                          >
+                            <option value="header">Header</option>
+                            <option value="query">Query Params</option>
+                          </select>
                         </label>
                       </>
                     )}

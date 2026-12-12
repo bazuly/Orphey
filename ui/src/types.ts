@@ -24,7 +24,8 @@ export type Room = {
 export type RequestAuth =
   | { scheme: "none" }
   | { scheme: "bearer"; token: string }
-  | { scheme: "basic"; username: string; password: string };
+  | { scheme: "basic"; username: string; password: string }
+  | { scheme: "apikey"; key: string; value: string; location: "header" | "query" };
 
 export type SavedRequest = {
   id: string;

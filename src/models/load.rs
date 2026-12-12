@@ -51,6 +51,7 @@ pub enum AuthKind {
     None,
     Bearer,
     Basic,
+    ApiKey,
 }
 
 #[derive(Debug, Clone, Serialize)]
