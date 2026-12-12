@@ -46,7 +46,6 @@ pub fn apply_auth(draft: RequestDraft, auth: &RequestAuth) -> RequestDraft {
         RequestAuth::Basic { username, password } => {
             push_header(draft, "Authorization", basic_value(username, password))
         }
-
         RequestAuth::ApiKey {
             key,
             value,
