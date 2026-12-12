@@ -4,7 +4,6 @@ mod common;
 use orphey::models::room::Room;
 use orphey::repository::rooms::RoomRepository;
 use orphey::repository::sql;
-use orphey::service;
 use orphey::service::rooms::RoomService;
 use rusqlite::params;
 
