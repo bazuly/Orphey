@@ -369,7 +369,19 @@ input, textarea, select {
 }
 
 .loadbar input { width: 68px; }
-.loadbar select { cursor: pointer; }
+.loadbar select {
+  appearance: none;
+  width: fit-content;
+  padding: 0 26px 0 10px;
+  color: var(--text);
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23d4d4d4' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
+  cursor: pointer;
+}
 .loadbar input:focus, .loadbar select:focus { border-color: #5a5a5a; }
 .loadbar input:disabled, .loadbar select:disabled { opacity: 0.45; }
 
@@ -443,12 +455,18 @@ input, textarea, select {
 }
 
 .auth-pane select {
-  height: 30px;
-  padding: 0 8px;
+  appearance: none;
+  align-self: flex-start;
+  width: fit-content;
+  height: 28px;
+  padding: 0 26px 0 10px;
   color: var(--gold);
-  background: #1a1a1a;
-  border: 1px solid #3a3a3a;
-  border-radius: 6px;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f5c451' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  border: 1px solid #3c3c3c;
+  border-radius: 4px;
   cursor: pointer;
 }
 
