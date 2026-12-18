@@ -1,7 +1,7 @@
 use base64::{engine::general_purpose::STANDARD, Engine};
-use orphey::models::load::AuthKind;
-use orphey::models::request::RequestDraft;
 use serde::Deserialize;
+
+use crate::models::{load::AuthKind, request::RequestDraft};
 
 #[derive(Deserialize, Clone)]
 #[serde(tag = "scheme", rename_all = "lowercase")]

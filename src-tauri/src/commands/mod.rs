@@ -1,4 +1,3 @@
-pub mod auth;
 pub mod bootstrap;
 pub mod load;
 pub mod requests;

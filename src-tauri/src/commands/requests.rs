@@ -2,8 +2,8 @@ use orphey::models::request::{RequestDraft, ResponseSnapshot, SavedRequest};
 use serde::{Deserialize, Serialize};
 use tauri::State;
 
-use super::auth::{apply_auth, RequestAuth};
 use super::{err_str, parse_uuid, AppState};
+use orphey::auth::{apply_auth, RequestAuth};
 
 #[tauri::command(rename_all = "snake_case")]
 pub fn list_requests(state: State<AppState>, room_id: String) -> Result<Vec<SavedRequest>, String> {

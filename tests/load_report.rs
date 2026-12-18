@@ -78,7 +78,6 @@ fn summarize_keeps_the_first_eight_distinct_errors() {
         .collect();
 
     let report = summarize(samples, 1_000, LoadProfile::Fixed { concurrency: 1 });
-
     assert_eq!(report.errors.len(), 8);
     assert_eq!(report.errors[0], "err-0");
     assert_eq!(report.errors[7], "err-7");

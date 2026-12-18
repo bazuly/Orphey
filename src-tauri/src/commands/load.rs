@@ -1,6 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 
+use orphey::auth::{apply_auth, RequestAuth};
 use orphey::backend::Backend;
 use orphey::error::Error;
 use orphey::models::load::{LoadProfile, LoadProgress, LoadReport};
@@ -8,7 +9,7 @@ use orphey::models::request::RequestDraft;
 use serde::Deserialize;
 use tauri::{AppHandle, Emitter, State};
 
-use super::auth::{apply_auth, RequestAuth};
+// use super::auth::{apply_auth, RequestAuth};
 
 #[derive(Deserialize)]
 pub struct LoadArgs {
