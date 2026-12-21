@@ -2,6 +2,8 @@
 
 A desktop HTTP client: collections of requests, send, and a load test in one window.
 
+Учебная документация по вкладкам запроса лежит в [`docs/README.md`](docs/README.md).
+
 You need Rust and Node.js.
 
 ## Run
