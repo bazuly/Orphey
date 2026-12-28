@@ -6,3 +6,6 @@ https://jsonplaceholder.typicode.com/posts
 
 PUT, PATCH, DELETE
 https://jsonplaceholder.typicode.com/posts/1
+
+response zipped body
+https://httpbin.org/gzip

@@ -13,7 +13,7 @@ path = "src/lib.rs"
 # Запуск desktop: из корня `cargo run -p orphey-desktop` или `cd src-tauri && cargo tauri dev`
 
 [dependencies]
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "charset", "http2", "system-proxy"] }
 serde = { version = "1.0", features = ["derive"] }
 thiserror = "2.0.21"
 tokio = { version = "1.54.1", features = ["rt-multi-thread", "time", "net"] }
