@@ -51,11 +51,21 @@ pub async fn send_request(
         Some(raw) => Some(parse_uuid(raw, "selected_id")?),
         None => None,
     };
+    // Сначала короткий лок, клон клиента, лок отпускается.
+    // Потом HTTP. Потом снова лок только для сохранения.
+    let client = {
+        let backend = state.0.lock().expect("backend lock");
+        backend.http_client()
+    };
 
     // сначала отправляем запрос, до лока
-    let snapshot = http::send(apply_auth(args.draft.clone(), &args.auth), &args.base_url)
-        .await
-        .map_err(err_str)?;
+    let snapshot = http::send(
+        &client,
+        apply_auth(args.draft.clone(), &args.auth),
+        &args.base_url,
+    )
+    .await
+    .map_err(err_str)?;
 
     // потом лочим поток, чтобы лок не ждал завершения запроса
     let backend = state.0.lock().expect("backend lock");

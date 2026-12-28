@@ -10,7 +10,7 @@ use crate::load::utils::{summarize, Counters};
 use crate::load::{peak, spike};
 use crate::models::load::{LoadProfile, LoadProgress, LoadReport, LoadSpec};
 
-use crate::repository::http::{self};
+use crate::utils;
 
 pub async fn run(
     spec: LoadSpec,
@@ -36,7 +36,7 @@ pub async fn run(
         }
     }));
 
-    let client = http::create_client()?;
+    let client = utils::create_client()?;
     let samples = match spec.profile.clone() {
         LoadProfile::Fixed { .. } => {
             fixed::run(&spec, &client, total_vu, counters.clone(), stop.clone()).await?

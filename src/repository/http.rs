@@ -1,5 +1,3 @@
-use std::time::Duration;
-
 use crate::error::Error;
 use crate::utils::resolve_url;
 use reqwest::header::{HeaderName, HeaderValue};
@@ -7,8 +5,12 @@ use tokio::time::Instant;
 
 use crate::models::request::{Method, RequestDraft, ResponseSnapshot};
 
-pub async fn send(draft: RequestDraft, base_url: &str) -> Result<ResponseSnapshot, Error> {
-    let client = create_client()?;
+pub async fn send(
+    client: &reqwest::Client,
+    draft: RequestDraft,
+    base_url: &str,
+) -> Result<ResponseSnapshot, Error> {
+    // let client = create_client()?;
     let request = build_request(draft, base_url, &client)?;
 
     execute(&client, request).await
@@ -80,16 +82,6 @@ pub async fn execute(
         body,
         elapsed_ms: started.elapsed().as_millis() as u64,
     })
-}
-
-pub fn create_client() -> Result<reqwest::Client, Error> {
-    // создаем клиента для http запроса
-    let client = reqwest::Client::builder()
-        .timeout(Duration::from_secs(30))
-        .build()
-        .map_err(|err| Error::Network(err.to_string()))?;
-
-    Ok(client)
 }
 
 // по навзания проверяем и возвращаем нужный рест метод из reqwest

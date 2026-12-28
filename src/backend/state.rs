@@ -15,11 +15,13 @@ use crate::repository::requests::RequestRepository;
 use crate::repository::rooms::RoomRepository;
 use crate::service::requests::RequestService;
 use crate::service::rooms::RoomService;
+use crate::utils::create_client;
 
 pub struct Backend {
     pub rooms_svc: RoomService,
     pub requests_svc: RequestService,
     rt: Runtime,
+    http_client: reqwest::Client,
 }
 
 impl Backend {
@@ -29,12 +31,18 @@ impl Backend {
         let requests_svc = RequestService::new(Some(RequestRepository::new(conn)));
 
         let rt = Runtime::new().map_err(|err| Error::Network(err.to_string()))?;
+        let http_client = create_client()?;
 
         Ok(Self {
             rooms_svc,
             requests_svc,
             rt,
+            http_client,
         })
+    }
+
+    pub fn http_client(&self) -> reqwest::Client {
+        self.http_client.clone()
     }
 
     pub fn list_rooms(&self) -> Result<Vec<Room>, Error> {
@@ -66,7 +74,8 @@ impl Backend {
         draft: RequestDraft,
         base_url: &str,
     ) -> Result<ResponseSnapshot, Error> {
-        self.rt.block_on(http::send(draft, base_url))
+        self.rt
+            .block_on(http::send(&self.http_client, draft, base_url))
     }
 
     pub fn save_exchange(

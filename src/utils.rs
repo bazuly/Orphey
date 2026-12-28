@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use crate::error::Error;
 
 pub fn now_ms() -> u64 {
@@ -6,6 +8,16 @@ pub fn now_ms() -> u64 {
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0);
     ms
+}
+
+pub fn create_client() -> Result<reqwest::Client, Error> {
+    // создаем клиента для http запроса
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(30))
+        .build()
+        .map_err(|err| Error::Network(err.to_string()))?;
+
+    Ok(client)
 }
 
 // https://jsonplaceholder.typicode.com/posts/1
