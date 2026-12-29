@@ -10,7 +10,6 @@ pub async fn send(
     draft: RequestDraft,
     base_url: &str,
 ) -> Result<ResponseSnapshot, Error> {
-    // let client = create_client()?;
     let request = build_request(draft, base_url, &client)?;
 
     execute(&client, request).await
