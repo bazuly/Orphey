@@ -8,7 +8,7 @@ import { ResponsePane } from "./editor/ResponsePane";
 import type { EditorTab, EditorTabName, ResponseTabName } from "./editor/tab";
 import type { ProfileKind } from "./editor/LoadBar";
 import { NO_AUTH } from "./lib/auth";
-import { defaultDraft, methodBodyTemplate } from "./lib/draft";
+import { defaultDraft, isReplaceableBody, methodBodyTemplate, normalizeDraft } from "./lib/draft";
 import { displayName } from "./lib/labels";
 import { joinUrl, splitUrl } from "./lib/url";
 import { keepWindowInFront, releaseFocus } from "./lib/window";
@@ -198,6 +198,11 @@ export default function App() {
   const openRequest = (saved: SavedRequest) => {
     const found = tabs.find((tab) => tab.savedId === saved.id);
     if (found) {
+      setTabs((prev) =>
+        prev.map((tab) =>
+          tab.key === found.key ? { ...tab, draft: normalizeDraft(tab.draft) } : tab,
+        ),
+      );
       setActiveKey(found.key);
       return;
     }
@@ -209,7 +214,7 @@ export default function App() {
         savedId: saved.id,
         roomId: saved.room_id,
         name: displayName(saved.name, saved.draft),
-        draft: saved.draft,
+        draft: normalizeDraft(saved.draft),
         auth: NO_AUTH,
         response: saved.response,
         loadReport: null,
@@ -273,9 +278,8 @@ export default function App() {
 
   const onMethodChange = (method: HttpMethod) => {
     setDraft((prev) => {
-      const prevTemplate = methodBodyTemplate(prev.method);
       const next = { ...prev, method };
-      if (!prev.body.trim() || prev.body === prevTemplate) {
+      if (isReplaceableBody(prev.method, prev.body)) {
         next.body = methodBodyTemplate(method);
       }
       return next;
@@ -354,7 +358,7 @@ export default function App() {
         baseUrl: roomBase,
         total,
         profile,
-        draft: active.draft,
+        draft: normalizeDraft(active.draft),
         auth,
       });
       live = false;
@@ -397,7 +401,7 @@ export default function App() {
         selectedId: active.savedId,
         name: active.name,
         baseUrl: base,
-        draft: active.draft,
+        draft: normalizeDraft(active.draft),
         auth,
       });
       setResponseTab("body");
@@ -408,7 +412,7 @@ export default function App() {
                 ...tab,
                 savedId: result.saved.id,
                 name: result.saved.name,
-                draft: result.saved.draft,
+                draft: normalizeDraft(result.saved.draft),
                 response: result.snapshot,
               }
             : tab,
@@ -427,7 +431,7 @@ export default function App() {
     }
   };
 
-  const draft = active?.draft ?? defaultDraft();
+  const draft = normalizeDraft(active?.draft ?? defaultDraft());
   const { path, params } = splitUrl(draft.url);
   const showBase = Boolean(roomBaseUrl.trim()) && !draft.url.includes("://");
 

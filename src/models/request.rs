@@ -16,13 +16,12 @@ impl Method {
 
     pub fn body_template(self) -> &'static str {
         match self {
-            Method::GET => "{\n  \"id\": 1\n}",
+            Method::GET | Method::DELETE => "",
             Method::POST => "{\n  \"name\": \"Ada\",\n  \"email\": \"ada@example.com\"\n}",
             Method::PUT => {
                 "{\n  \"id\": 1,\n  \"name\": \"Ada\",\n  \"email\": \"ada@example.com\"\n}"
             }
             Method::PATCH => "{\n  \"name\": \"Ada Lovelace\"\n}",
-            Method::DELETE => "{\n  \"id\": 1\n}",
         }
     }
 }
