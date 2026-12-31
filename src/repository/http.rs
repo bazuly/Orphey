@@ -53,7 +53,7 @@ pub async fn execute(
 ) -> Result<ResponseSnapshot, Error> {
     let started = Instant::now();
 
-    let response = client
+    let mut response = client
         .execute(request)
         .await
         .map_err(|err| Error::Network(err.to_string()))?;
@@ -70,10 +70,7 @@ pub async fn execute(
         })
         .collect();
 
-    let body = response
-        .text()
-        .await
-        .map_err(|err| Error::Network(err.to_string()))?;
+    let body = read_body_limited(&mut response).await?;
 
     Ok(ResponseSnapshot {
         status,
@@ -97,4 +94,41 @@ fn http_method(method: &Method) -> reqwest::Method {
 // то прикрепляем тело к ответу
 fn sends_body(method: &Method) -> bool {
     matches!(method, Method::POST | Method::PUT | Method::PATCH)
+}
+
+// в будущем перенести в конфиг
+// получаем респонс чанками, если больше одного мб
+// то обрезаем и записываем только самый первый чанк. (до 1 мб )
+const MAX_BODY_BYTES: usize = 1024 * 1024;
+
+async fn read_body_limited(response: &mut reqwest::Response) -> Result<String, Error> {
+    let mut buffer = Vec::new();
+    let mut truncated = false;
+
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|err| Error::Network(err.to_string()))?
+    {
+        let remaining = MAX_BODY_BYTES.saturating_sub(buffer.len());
+        if chunk.len() > remaining {
+            buffer.extend_from_slice(&chunk[..remaining]);
+            truncated = true;
+            break;
+        }
+        buffer.extend_from_slice(&chunk);
+        if buffer.len() == MAX_BODY_BYTES {
+            truncated = response
+                .chunk()
+                .await
+                .map_err(|err| Error::Network(err.to_string()))?
+                .is_some();
+            break;
+        }
+    }
+    let mut body = String::from_utf8_lossy(&buffer).into_owned();
+    if truncated {
+        body.push_str("\n\n[response truncated at 1 MB]");
+    }
+    Ok(body)
 }
