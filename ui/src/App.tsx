@@ -8,7 +8,13 @@ import { ResponsePane } from "./editor/ResponsePane";
 import type { EditorTab, EditorTabName, ResponseTabName } from "./editor/tab";
 import type { ProfileKind } from "./editor/LoadBar";
 import { NO_AUTH } from "./lib/auth";
-import { defaultDraft, isReplaceableBody, methodBodyTemplate, normalizeDraft } from "./lib/draft";
+import {
+  defaultDraft,
+  isReplaceableBody,
+  methodBodyTemplate,
+  normalizeDraft,
+  syncDraftForMethod,
+} from "./lib/draft";
 import { displayName } from "./lib/labels";
 import { joinUrl, splitUrl } from "./lib/url";
 import { keepWindowInFront, releaseFocus } from "./lib/window";
@@ -200,7 +206,9 @@ export default function App() {
     if (found) {
       setTabs((prev) =>
         prev.map((tab) =>
-          tab.key === found.key ? { ...tab, draft: normalizeDraft(tab.draft) } : tab,
+          tab.key === found.key
+            ? { ...tab, draft: syncDraftForMethod(normalizeDraft(tab.draft)) }
+            : tab,
         ),
       );
       setActiveKey(found.key);
@@ -214,7 +222,7 @@ export default function App() {
         savedId: saved.id,
         roomId: saved.room_id,
         name: displayName(saved.name, saved.draft),
-        draft: normalizeDraft(saved.draft),
+        draft: syncDraftForMethod(normalizeDraft(saved.draft)),
         auth: NO_AUTH,
         response: saved.response,
         loadReport: null,
@@ -282,7 +290,7 @@ export default function App() {
       if (isReplaceableBody(prev.method, prev.body)) {
         next.body = methodBodyTemplate(method);
       }
-      return next;
+      return syncDraftForMethod(next);
     });
   };
 
